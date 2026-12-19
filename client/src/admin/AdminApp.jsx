@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { api, getStoredRole, pagePath, setStoredRole } from "../api.js";
+import { api, appHref, getStoredRole, pagePath, previewHref, setStoredRole } from "../api.js";
 import BlockEditor from "./BlockEditor.jsx";
 
 const NAV = [
@@ -235,7 +235,7 @@ export default function AdminApp() {
             <button type="button" className="btn" onClick={() => setPreviewOpen((value) => !value)}>
               {previewOpen ? "Hide preview" : "Live preview"}
             </button>
-            <a className="btn" href="/" target="_blank" rel="noreferrer">
+            <a className="btn" href={appHref("/")} target="_blank" rel="noreferrer">
               Open live site
             </a>
           </div>
@@ -329,7 +329,7 @@ export default function AdminApp() {
                       height: Math.max(520, window.innerHeight - 280) / previewScale,
                       transform: `scale(${previewScale})`,
                     }}
-                    src={`${previewPath}?embed=1${xray ? "&xray=1" : ""}`}
+                    src={previewHref(previewPath, xray)}
                   />
                 </div>
               </div>
@@ -628,7 +628,7 @@ function PagesView({ data, guides, role, run, onPreview }) {
               <button type="button" className="btn primary" disabled={!writable} onClick={() => run(() => api.updatePage(draft.id, draft), "Page saved.")}>
                 Save page
               </button>
-              <a className="btn" href={pagePath(draft.slug)} target="_blank" rel="noreferrer">
+              <a className="btn" href={appHref(pagePath(draft.slug))} target="_blank" rel="noreferrer">
                 View page
               </a>
               <button type="button" className="btn danger" disabled={!writable} onClick={() => run(() => api.deletePage(draft.id), "Page deleted.")}>

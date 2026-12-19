@@ -157,7 +157,10 @@ function uniqueSlug(items, slug, ignoreId = null) {
 }
 
 async function mediaUrl(item) {
-  if (item.storage === "starter") return item.starterPath;
+  if (item.storage === "starter") {
+    const file = item.filename || item.originalName;
+    return `${import.meta.env.BASE_URL}starter/${file}`;
+  }
   if (objectUrls.has(item.id)) return objectUrls.get(item.id);
   const blob = await idbGet(item.id);
   if (!blob) return "";

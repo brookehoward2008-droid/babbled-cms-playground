@@ -23,13 +23,13 @@ npm install
 4. Build and start the app:
 
 ```bash
-npm run build
+npm run build:local
 npm start
 ```
 
 5. Open these addresses in your browser:
-   - Live site: [http://127.0.0.1:4173](http://127.0.0.1:4173)
-   - CMS: [http://127.0.0.1:4173/admin](http://127.0.0.1:4173/admin)
+   - Live site: [http://127.0.0.1:4173/#/](http://127.0.0.1:4173/#/)
+   - CMS: [http://127.0.0.1:4173/#/admin](http://127.0.0.1:4173/#/admin)
 
 Leave the terminal window open while you use the studio. Press `Ctrl+C` in that window when you want to stop the app.
 
@@ -41,25 +41,28 @@ Leave the terminal window open while you use the studio. Press `Ctrl+C` in that 
 4. In the codespace terminal, build and start the app:
 
 ```bash
-npm run build
+npm run build:local
 npm start
 ```
 
 5. When Codespaces asks about port **4173**, open it in the browser. Then visit:
-   - Live site: the forwarded port 4173 address, which ends in `/`
-   - CMS: the same address with `/admin` added at the end
+   - Live site: the forwarded port 4173 address, ending in `/#/`
+   - CMS: the same address with `#/admin` added at the end
 
-If the terminal is empty, run `npm install` first, then `npm run build` and `npm start`.
+If the terminal is empty, run `npm install` first, then `npm run build:local` and `npm start`.
 
-## Deploy on Vercel
+`npm run build` creates the GitHub Pages files, with addresses under `/babbled-cms-playground/`. `npm run build:local` creates files that open at the root of your own computer.
 
-This project can run as a static site. Vercel does not need a database server.
+## GitHub Pages
 
-- Build command: `npm run build`
-- Output directory: `dist`
-- Install command: `npm install`
+The published studio lives at:
 
-After the site is live, open the Vercel address on a phone or laptop. The CMS is at `/admin`. Edits are saved in that browser, so a phone and a laptop each keep their own practice copy. **Reset to Starter Demo** clears that browser copy and brings back the BaBBled LLC starter studio.
+- Live site: [https://brookehoward2008-droid.github.io/babbled-cms-playground/](https://brookehoward2008-droid.github.io/babbled-cms-playground/)
+- CMS: [https://brookehoward2008-droid.github.io/babbled-cms-playground/#/admin](https://brookehoward2008-droid.github.io/babbled-cms-playground/#/admin)
+
+The CMS uses hash addresses such as `#/admin` and `#/admin/appearance`, so a refresh on GitHub Pages still opens the right screen. A plain visit to `/babbled-cms-playground/admin` is redirected to `#/admin`.
+
+Edits are saved in that browser, so a phone and a laptop each keep their own practice copy. **Reset to Starter Demo** clears that browser copy and brings back the BaBBled LLC starter studio.
 
 ## If you want to experiment freely
 

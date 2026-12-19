@@ -361,7 +361,8 @@ a { color: inherit; }
 
 /* Media queries: these respond to the preview frame width */
 @media (max-width: 900px) {
-  .site-shell.has-sidebar { grid-template-columns: 1fr; }
+  .site-shell.has-sidebar,
+  .theme-swiss-grid .site-shell.has-sidebar { grid-template-columns: 1fr; }
   .project-grid { grid-template-columns: 1fr; }
   .theme-swiss-grid .site-nav { grid-template-columns: 1fr 1fr; }
   .theme-swiss-grid .site-main { padding-right: 0; }

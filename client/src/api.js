@@ -116,3 +116,13 @@ export function pagePath(slug) {
   if (!slug || slug === "home") return "/";
   return `/${slug}`;
 }
+
+export function appHref(path = "/") {
+  const route = path.startsWith("/") ? path : `/${path}`;
+  return `${import.meta.env.BASE_URL}#${route}`;
+}
+
+export function previewHref(path = "/", xray = false) {
+  const route = !path || path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
+  return `${import.meta.env.BASE_URL}#${route}?embed=1${xray ? "&xray=1" : ""}`;
+}

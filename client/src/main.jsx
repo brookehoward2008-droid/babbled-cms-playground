@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import SiteApp from "./site/SiteApp.jsx";
 import AdminApp from "./admin/AdminApp.jsx";
 import "./styles/site.css";
@@ -21,8 +21,8 @@ function Root() {
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <HashRouter>
       <Root />
-    </BrowserRouter>
+    </HashRouter>
   </React.StrictMode>
 );
