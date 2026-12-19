@@ -26,7 +26,9 @@ seedDatabase();
 
 const app = express();
 const PORT = Number(process.env.PORT || 4173);
-const CLIENT_DIST = path.join(ROOT, "client", "dist");
+const CLIENT_DIST = fs.existsSync(path.join(ROOT, "dist", "index.html"))
+  ? path.join(ROOT, "dist")
+  : path.join(ROOT, "client", "dist");
 
 app.use(express.json({ limit: "2mb" }));
 app.use("/uploads", express.static(UPLOAD_DIR));

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" role="img" aria-label="Book cover for Margins and Measure">
+  <rect width="1200" height="1600" fill="#1c1915"/>
+  <rect x="48" y="48" width="1104" height="1504" fill="none" stroke="#e7d7c1" stroke-width="2"/>
+  <rect x="72" y="72" width="1056" height="1456" fill="none" stroke="#c4a574" stroke-width="1"/>
+  <text x="120" y="220" fill="#c4a574" font-family="Georgia, serif" font-size="28" letter-spacing="8">BABBLED LLC  ·  BOOK DESIGN</text>
+  <text x="120" y="520" fill="#f6efe4" font-family="Georgia, serif" font-size="118">Margins</text>
+  <text x="120" y="660" fill="#f6efe4" font-family="Georgia, serif" font-size="118">&amp; Measure</text>
+  <rect x="120" y="720" width="220" height="6" fill="#c45c26"/>
+  <text x="120" y="820" fill="#e7d7c1" font-family="Georgia, serif" font-size="36">A field guide to the quiet page</text>
+  <text x="120" y="1420" fill="#c4a574" font-family="Georgia, serif" font-size="28">BROOKE HOWARD</text>
+  <circle cx="980" cy="1280" r="90" fill="none" stroke="#c45c26" stroke-width="3"/>
+  <text x="980" y="1290" text-anchor="middle" fill="#c45c26" font-family="Georgia, serif" font-size="28">01</text>
+</svg>

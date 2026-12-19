@@ -82,7 +82,8 @@ export default function AdminApp() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [previewOpen, setPreviewOpen] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(() => (typeof window === "undefined" ? true : window.innerWidth >= 980));
+  const [navOpen, setNavOpen] = useState(false);
   const [xray, setXray] = useState(false);
   const [device, setDevice] = useState("desktop");
   const [previewPath, setPreviewPath] = useState("/");
@@ -176,8 +177,9 @@ export default function AdminApp() {
   }
 
   return (
-    <div className="cms">
-      <aside className="cms-sidebar">
+    <div className={`cms ${navOpen ? "nav-open" : ""}`}>
+      {navOpen && <button type="button" className="nav-backdrop" aria-label="Close menu" onClick={() => setNavOpen(false)} />}
+      <aside className={`cms-sidebar ${navOpen ? "is-open" : ""}`}>
         <div className="cms-mark">
           <strong>BaBBled CMS</strong>
           <span>GRAPH 242 practice studio</span>
@@ -189,6 +191,7 @@ export default function AdminApp() {
               to={item.to}
               end={item.end}
               className={({ isActive }) => `${isActive ? "active" : ""} nav-${item.tone}`}
+              onClick={() => setNavOpen(false)}
             >
               {item.label}
               <span className="dot" />
@@ -206,6 +209,9 @@ export default function AdminApp() {
 
       <div className="cms-main">
         <header className="cms-top">
+          <button type="button" className="btn nav-toggle" onClick={() => setNavOpen((value) => !value)}>
+            {navOpen ? "Close menu" : "Menu"}
+          </button>
           <div className="learning-control">
             <strong>Learning guides</strong>
             <label className="toggle">
@@ -393,6 +399,24 @@ function Overview({ data, guides, missionsOpen, setMissionsOpen, run, role }) {
                   </span>
                 </header>
                 {guides && <p>{mission.why}</p>}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="plain-card stack">
+        <h2>Contact form test notes</h2>
+        <p>When the Contact Form plugin is on, messages sent from the Contact page are saved in this browser and listed here.</p>
+        {(data.messages || []).length === 0 ? (
+          <p className="lede">No test submissions yet.</p>
+        ) : (
+          <div className="stack">
+            {data.messages.map((message) => (
+              <article className="plain-card" key={message.id}>
+                <strong>{message.name}</strong>
+                <p className="lede">{message.email}</p>
+                <p>{message.message}</p>
               </article>
             ))}
           </div>

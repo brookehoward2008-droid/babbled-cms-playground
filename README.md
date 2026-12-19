@@ -20,9 +20,10 @@ Install **Node.js 20 or newer** from [https://nodejs.org](https://nodejs.org). T
 npm install
 ```
 
-4. Start the app:
+4. Build and start the app:
 
 ```bash
+npm run build
 npm start
 ```
 
@@ -37,9 +38,10 @@ Leave the terminal window open while you use the studio. Press `Ctrl+C` in that 
 1. Open this repository on GitHub.
 2. Choose **Code → Codespaces → Create codespace on main**.
 3. Wait for the codespace to finish opening. It installs the app for you.
-4. In the codespace terminal, start the app:
+4. In the codespace terminal, build and start the app:
 
 ```bash
+npm run build
 npm start
 ```
 
@@ -47,11 +49,21 @@ npm start
    - Live site: the forwarded port 4173 address, which ends in `/`
    - CMS: the same address with `/admin` added at the end
 
-If the terminal is empty, run `npm install` first, then `npm start`.
+If the terminal is empty, run `npm install` first, then `npm run build` and `npm start`.
+
+## Deploy on Vercel
+
+This project can run as a static site. Vercel does not need a database server.
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Install command: `npm install`
+
+After the site is live, open the Vercel address on a phone or laptop. The CMS is at `/admin`. Edits are saved in that browser, so a phone and a laptop each keep their own practice copy. **Reset to Starter Demo** clears that browser copy and brings back the BaBBled LLC starter studio.
 
 ## If you want to experiment freely
 
-The SQLite database and uploaded images are stored in `data/` and survive reloads. In the CMS, use **Reset to Starter Demo** to put the classroom starter studio back.
+On the static site, pages, posts, pictures, menus, themes, plugins, SEO, role, and missions are saved in the browser. Use **Reset to Starter Demo** to put the classroom starter studio back.
 
 ## Color guide
 

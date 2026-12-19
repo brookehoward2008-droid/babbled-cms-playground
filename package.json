@@ -5,23 +5,25 @@
   "description": "BaBBled LLC visual CMS and GRAPH 242 learning playground",
   "type": "module",
   "scripts": {
-    "dev": "node server/index.js",
+    "dev": "vite",
     "build": "vite build",
-    "prestart": "vite build",
-    "start": "node server/index.js",
-    "preview": "node server/index.js"
+    "start": "vite preview --host 0.0.0.0 --port 4173",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "start:server": "node server/index.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
-    "express": "^5.3.0",
-    "image-size": "^2.4.0",
-    "multer": "^2.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "image-size": "^2.4.0",
+    "multer": "^2.5.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",

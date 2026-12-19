@@ -1,3 +1,5 @@
+import { localCms } from "./localCms.js";
+
 const ROLE_KEY = "babbled-cms-role";
 
 export function getStoredRole() {
@@ -6,6 +8,22 @@ export function getStoredRole() {
 
 export function setStoredRole(role) {
   localStorage.setItem(ROLE_KEY, role);
+}
+
+let backendPromise;
+
+async function hasBackend() {
+  if (!backendPromise) {
+    backendPromise = fetch("/api/health", { cache: "no-store" })
+      .then(async (response) => {
+        const type = response.headers.get("content-type") || "";
+        if (!response.ok || !type.includes("application/json")) return false;
+        const data = await response.json();
+        return data?.ok === true;
+      })
+      .catch(() => false);
+  }
+  return backendPromise;
 }
 
 async function request(path, options = {}) {
@@ -22,32 +40,62 @@ async function request(path, options = {}) {
   return data;
 }
 
+async function call(serverCall, localCall) {
+  if (await hasBackend()) return serverCall();
+  return localCall();
+}
+
 export const api = {
-  site: () => request("/api/site"),
-  bootstrap: () => request("/api/bootstrap"),
-  setLearning: (enabled) => request("/api/learning", { method: "PUT", body: JSON.stringify({ enabled }) }),
-  setRole: (role) => request("/api/role", { method: "PUT", body: JSON.stringify({ role }) }),
-  reset: () => request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: "RESET" }) }),
-  createPage: (body) => request("/api/pages", { method: "POST", body: JSON.stringify(body) }),
-  updatePage: (id, body) => request(`/api/pages/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  deletePage: (id) => request(`/api/pages/${id}`, { method: "DELETE" }),
-  createPost: (body) => request("/api/posts", { method: "POST", body: JSON.stringify(body) }),
-  updatePost: (id, body) => request(`/api/posts/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  deletePost: (id) => request(`/api/posts/${id}`, { method: "DELETE" }),
-  uploadMedia: (form) => request("/api/media", { method: "POST", body: form }),
-  updateMedia: (id, body) => request(`/api/media/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  deleteMedia: (id) => request(`/api/media/${id}`, { method: "DELETE" }),
-  saveMenu: (items) => request("/api/menu", { method: "PUT", body: JSON.stringify({ items }) }),
-  addCategory: (name) => request("/api/categories", { method: "POST", body: JSON.stringify({ name }) }),
-  deleteCategory: (id) => request(`/api/categories/${id}`, { method: "DELETE" }),
-  addTag: (name) => request("/api/tags", { method: "POST", body: JSON.stringify({ name }) }),
-  deleteTag: (id) => request(`/api/tags/${id}`, { method: "DELETE" }),
-  saveAppearance: (body) => request("/api/appearance", { method: "PUT", body: JSON.stringify(body) }),
-  saveChildCss: (css) => request("/api/child-css", { method: "PUT", body: JSON.stringify({ css }) }),
-  savePlugin: (id, body) => request(`/api/plugins/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  saveWidgets: (items) => request("/api/widgets", { method: "PUT", body: JSON.stringify({ items }) }),
-  saveSeo: (body) => request("/api/seo", { method: "PUT", body: JSON.stringify(body) }),
-  sendContact: (body) => request("/api/contact", { method: "POST", body: JSON.stringify(body) }),
+  site: () => call(() => request("/api/site"), () => localCms.site()),
+  bootstrap: () => call(() => request("/api/bootstrap"), () => localCms.bootstrap()),
+  setLearning: (enabled) =>
+    call(
+      () => request("/api/learning", { method: "PUT", body: JSON.stringify({ enabled }) }),
+      () => localCms.setLearning(enabled)
+    ),
+  setRole: (role) =>
+    call(
+      () => request("/api/role", { method: "PUT", body: JSON.stringify({ role }) }),
+      () => localCms.setRole(role)
+    ),
+  reset: () =>
+    call(
+      () => request("/api/reset", { method: "POST", body: JSON.stringify({ confirm: "RESET" }) }),
+      () => localCms.reset()
+    ),
+  createPage: (body) =>
+    call(() => request("/api/pages", { method: "POST", body: JSON.stringify(body) }), () => localCms.createPage(body)),
+  updatePage: (id, body) =>
+    call(() => request(`/api/pages/${id}`, { method: "PUT", body: JSON.stringify(body) }), () => localCms.updatePage(id, body)),
+  deletePage: (id) => call(() => request(`/api/pages/${id}`, { method: "DELETE" }), () => localCms.deletePage(id)),
+  createPost: (body) =>
+    call(() => request("/api/posts", { method: "POST", body: JSON.stringify(body) }), () => localCms.createPost(body)),
+  updatePost: (id, body) =>
+    call(() => request(`/api/posts/${id}`, { method: "PUT", body: JSON.stringify(body) }), () => localCms.updatePost(id, body)),
+  deletePost: (id) => call(() => request(`/api/posts/${id}`, { method: "DELETE" }), () => localCms.deletePost(id)),
+  uploadMedia: (form) => call(() => request("/api/media", { method: "POST", body: form }), () => localCms.uploadMedia(form)),
+  updateMedia: (id, body) =>
+    call(() => request(`/api/media/${id}`, { method: "PUT", body: JSON.stringify(body) }), () => localCms.updateMedia(id, body)),
+  deleteMedia: (id) => call(() => request(`/api/media/${id}`, { method: "DELETE" }), () => localCms.deleteMedia(id)),
+  saveMenu: (items) =>
+    call(() => request("/api/menu", { method: "PUT", body: JSON.stringify({ items }) }), () => localCms.saveMenu(items)),
+  addCategory: (name) =>
+    call(() => request("/api/categories", { method: "POST", body: JSON.stringify({ name }) }), () => localCms.addCategory(name)),
+  deleteCategory: (id) =>
+    call(() => request(`/api/categories/${id}`, { method: "DELETE" }), () => localCms.deleteCategory(id)),
+  addTag: (name) => call(() => request("/api/tags", { method: "POST", body: JSON.stringify({ name }) }), () => localCms.addTag(name)),
+  deleteTag: (id) => call(() => request(`/api/tags/${id}`, { method: "DELETE" }), () => localCms.deleteTag(id)),
+  saveAppearance: (body) =>
+    call(() => request("/api/appearance", { method: "PUT", body: JSON.stringify(body) }), () => localCms.saveAppearance(body)),
+  saveChildCss: (css) =>
+    call(() => request("/api/child-css", { method: "PUT", body: JSON.stringify({ css }) }), () => localCms.saveChildCss(css)),
+  savePlugin: (id, body) =>
+    call(() => request(`/api/plugins/${id}`, { method: "PUT", body: JSON.stringify(body) }), () => localCms.savePlugin(id, body)),
+  saveWidgets: (items) =>
+    call(() => request("/api/widgets", { method: "PUT", body: JSON.stringify({ items }) }), () => localCms.saveWidgets(items)),
+  saveSeo: (body) => call(() => request("/api/seo", { method: "PUT", body: JSON.stringify(body) }), () => localCms.saveSeo(body)),
+  sendContact: (body) =>
+    call(() => request("/api/contact", { method: "POST", body: JSON.stringify(body) }), () => localCms.sendContact(body)),
 };
 
 export function pluginOn(site, id) {

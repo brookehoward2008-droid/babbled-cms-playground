@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-label="Editorial magazine spread for Harbor Review">
+  <rect width="1600" height="1100" fill="#f4efe6"/>
+  <rect x="0" y="0" width="800" height="1100" fill="#efe6d6"/>
+  <rect x="800" y="0" width="800" height="1100" fill="#f7f3ec"/>
+  <text x="64" y="90" fill="#1f3a5f" font-family="Georgia, serif" font-size="22" letter-spacing="6">HARBOR REVIEW</text>
+  <text x="64" y="220" fill="#1a1a1a" font-family="Georgia, serif" font-size="72">The long</text>
+  <text x="64" y="300" fill="#1a1a1a" font-family="Georgia, serif" font-size="72">table</text>
+  <rect x="64" y="340" width="140" height="4" fill="#1f3a5f"/>
+  <text x="64" y="420" fill="#3d3a34" font-family="Georgia, serif" font-size="24">Issue 14  ·  Winter pages</text>
+  <rect x="64" y="500" width="640" height="420" fill="#d9cbb8"/>
+  <rect x="96" y="532" width="280" height="356" fill="#c4b49a"/>
+  <rect x="400" y="532" width="272" height="160" fill="#b7a48a"/>
+  <rect x="400" y="716" width="272" height="172" fill="#a89074"/>
+  <text x="860" y="160" fill="#1a1a1a" font-family="Georgia, serif" font-size="42">A spread that lets</text>
+  <text x="860" y="214" fill="#1a1a1a" font-family="Georgia, serif" font-size="42">the photograph breathe</text>
+  <text x="860" y="300" fill="#4a463e" font-family="Georgia, serif" font-size="22">
+    <tspan x="860" dy="0">Columns stay narrow. Captions sit in the</tspan>
+    <tspan x="860" dy="34">margin. The gutter is wide enough that a</tspan>
+    <tspan x="860" dy="34">thumb never covers a line of type.</tspan>
+  </text>
+  <text x="860" y="980" fill="#1f3a5f" font-family="Georgia, serif" font-size="20">14</text>
+  <text x="1480" y="980" fill="#1f3a5f" font-family="Georgia, serif" font-size="20">15</text>
+</svg>

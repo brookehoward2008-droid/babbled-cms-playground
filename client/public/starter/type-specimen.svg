@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-label="Typography specimen showing display and text sizes">
+  <rect width="1400" height="900" fill="#111827"/>
+  <text x="80" y="100" fill="#93c5fd" font-family="Helvetica, Arial, sans-serif" font-size="20" letter-spacing="4">TYPE SPECIMEN  ·  STUDIO NOTES</text>
+  <text x="80" y="280" fill="#f8fafc" font-family="Georgia, serif" font-size="120">Aa Bb Cc</text>
+  <text x="80" y="380" fill="#e5e7eb" font-family="Georgia, serif" font-size="42">The quick brown fox reads the margin.</text>
+  <text x="80" y="480" fill="#cbd5e1" font-family="Helvetica, Arial, sans-serif" font-size="28">Display type invites. Text type carries the reader for pages.</text>
+  <g fill="#94a3b8" font-family="Helvetica, Arial, sans-serif" font-size="22">
+    <text x="80" y="600">12 / 18   body</text>
+    <text x="320" y="600">18 / 28   deck</text>
+    <text x="560" y="600">42 / 48   title</text>
+    <text x="820" y="600">72 / 76   display</text>
+  </g>
+  <rect x="80" y="680" width="1240" height="1" fill="#334155"/>
+  <text x="80" y="760" fill="#93c5fd" font-family="Georgia, serif" font-size="32">Leading is the air between the lines.</text>
+  <text x="80" y="820" fill="#64748b" font-family="Helvetica, Arial, sans-serif" font-size="20">BaBBled LLC</text>
+</svg>

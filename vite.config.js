@@ -5,8 +5,12 @@ export default defineConfig({
   root: "client",
   plugins: [react()],
   build: {
-    outDir: "dist",
+    outDir: "../dist",
     emptyOutDir: true,
+  },
+  preview: {
+    port: 4173,
+    proxy: {},
   },
   server: {
     port: 5173,
