@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Folded packaging folio for a stationery suite">
+  <rect width="1200" height="900" fill="#e8efe8"/>
+  <polygon points="180,180 620,120 700,700 240,760" fill="#f7f1e6" stroke="#1c1915" stroke-width="3"/>
+  <polygon points="620,120 1040,200 980,740 700,700" fill="#efe4d2" stroke="#1c1915" stroke-width="3"/>
+  <text x="280" y="320" fill="#1c1915" font-family="Georgia, serif" font-size="48">Folio</text>
+  <text x="280" y="380" fill="#1c1915" font-family="Georgia, serif" font-size="48">No. 3</text>
+  <text x="280" y="460" fill="#3f3a32" font-family="Helvetica, Arial, sans-serif" font-size="20">Stationery suite  ·  uncoated stock</text>
+  <text x="760" y="360" fill="#1c1915" font-family="Georgia, serif" font-size="28">Open slowly.</text>
+  <text x="760" y="410" fill="#3f3a32" font-family="Helvetica, Arial, sans-serif" font-size="18">The fold is part of the reading.</text>
+  <circle cx="900" cy="560" r="46" fill="none" stroke="#0f766e" stroke-width="4"/>
+</svg>
