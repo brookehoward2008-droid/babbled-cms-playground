@@ -3,8 +3,9 @@ const STAMP = "2026-12-01T16:00:00.000Z";
 export function createStarterState() {
   return {
     version: 1,
-    nextIds: { page: 5, post: 4, media: 7, category: 4, tag: 5, menu: 6, message: 1 },
-    learningGuides: true,
+    uiVersion: 2,
+    nextIds: { page: 5, post: 4, media: 7, category: 4, tag: 5, menu: 8, message: 1 },
+    learningGuides: false,
     role: "admin",
     childCss: "/* Child theme CSS lives here. It overrides the active theme without rewriting it. */\n",
     appearance: {
@@ -16,7 +17,11 @@ export function createStarterState() {
       showHeader: true,
       showFooter: true,
       showSidebar: true,
-      footerText: "BaBBled LLC · Brooke Howard · Print-ready studio",
+      footerText: "BaBBled LLC. Editorial, book, and print-ready design by Brooke Howard.",
+      typePairing: "editorial",
+      typeScale: "regular",
+      radius: 0,
+      density: "regular",
     },
     seo: {
       siteTitle: "BaBBled LLC",
@@ -36,9 +41,8 @@ export function createStarterState() {
         updatedAt: STAMP,
         blocks: [
           { type: "heading", level: 1, text: "Print-ready design for books, journals, and the page" },
-          { type: "paragraph", text: "BaBBled LLC is Brooke Howard’s graphic design studio. The work is editorial: book interiors, magazine spreads, covers, and the quiet production details that keep a file from failing at the printer." },
+          { type: "paragraph", text: "BaBBled LLC is Brooke Howard’s graphic design studio. The work is editorial: book interiors, magazine spreads, covers, and the production details that keep a file from failing at the printer." },
           { type: "image", mediaId: 2, caption: "A Harbor Review spread, set so the photograph can breathe." },
-          { type: "callout", text: "A page is a standing room in the studio, like Home or About. It stays where visitors expect it. A blog post is a dated note that joins the journal." },
           { type: "heading", level: 2, text: "What the studio makes" },
           { type: "paragraph", text: "Book design, editorial layouts, covers, and print production. Every project is built to be read on paper: measured margins, type that can be read for a long time, and files with bleed, trim, and a safe area." },
         ],
@@ -54,7 +58,7 @@ export function createStarterState() {
         updatedAt: STAMP,
         blocks: [
           { type: "heading", level: 1, text: "Selected work" },
-          { type: "paragraph", text: "A short shelf of recent studio pieces: a book cover, a magazine spread, a press sheet, and a folded stationery suite. Turn on the Portfolio Grid Filter plugin to sort them by kind." },
+          { type: "paragraph", text: "A short shelf of recent studio pieces: a book cover, a magazine spread, a press sheet, and a folded stationery suite." },
         ],
       },
       {
@@ -69,9 +73,8 @@ export function createStarterState() {
         blocks: [
           { type: "heading", level: 1, text: "A studio for the page that has to be printed" },
           { type: "image", mediaId: 5, caption: "The BaBBled LLC studio mark." },
-          { type: "paragraph", text: "Brooke Howard is a graphic design student building BaBBled LLC as a working studio. The practice is hands-on: set the type, check the margins, export the file, and look at it as if a printer were waiting." },
-          { type: "paragraph", text: "The studio cares about hierarchy, paper, and restraint. A beautiful screen mockup is not finished until the trim, the bleed, and the reading order still make sense." },
-          { type: "callout", text: "This About page is a Page, not a Post. If Brooke updates her bio, the address stays /about. A journal entry would get a date and join the blog." },
+          { type: "paragraph", text: "Brooke Howard is the founder and creative director of BaBBled LLC. The practice is hands-on: set the type, check the margins, export the file, and look at it as if a printer were waiting." },
+          { type: "paragraph", text: "The studio cares about hierarchy, paper, and restraint. A screen mockup is not finished until the trim, the bleed, and the reading order still make sense." },
         ],
       },
       {
@@ -85,8 +88,7 @@ export function createStarterState() {
         updatedAt: STAMP,
         blocks: [
           { type: "heading", level: 1, text: "Start a project" },
-          { type: "paragraph", text: "Tell the studio what you are making, when it needs to print, and whether you already have a manuscript or photographs. Brooke replies with a simple next step." },
-          { type: "callout", text: "The contact form is a Plugin. Turn Contact Form off in the CMS and this page keeps its words, but the form goes away. That is the difference between content and an extra." },
+          { type: "paragraph", text: "Tell the studio what you are making, when it needs to print, and whether you already have a manuscript or photographs. Brooke replies with a clear next step." },
         ],
       },
     ],
@@ -111,7 +113,7 @@ export function createStarterState() {
           { type: "paragraph", text: "A file can look finished on a laptop and still arrive at the printer missing the extra edge called bleed. When the blade trims the sheet, that missing edge becomes a thin white line." },
           { type: "image", mediaId: 3, caption: "Crop marks sit outside the trim. Bleed sits outside the crop." },
           { type: "paragraph", text: "Print-ready means the file already knows the trim size, carries 0.125 inch of bleed, and keeps type and logos inside a safe area. Those are production facts, not decoration." },
-          { type: "callout", text: "This entry is a Post. It has a date, categories, and tags. It lives in the journal, not in the main Pages list." },
+          { type: "quote", text: "A file is finished when the printer can run it, not when the screen looks calm." },
         ],
       },
       {
@@ -133,6 +135,7 @@ export function createStarterState() {
           { type: "heading", level: 2, text: "Display type invites. Text type carries." },
           { type: "paragraph", text: "A cover can shout. A chapter cannot. Body type needs a size a reader can hold, leading that gives each line a little air, and a line length that does not tire the eye." },
           { type: "image", mediaId: 4, caption: "A specimen is a way to compare sizes before a single page is set." },
+          { type: "list", items: ["Set body type for long reading, not for a thumbnail.", "Check leading before changing the typeface.", "Keep the measure short enough for a thumb and a long chapter."] },
           { type: "paragraph", text: "If a paragraph feels dense, the first fix is often leading or measure, not a new typeface. The reader should notice the story, then the calm of the page." },
         ],
       },
@@ -179,31 +182,38 @@ export function createStarterState() {
       { id: 4, name: "proofing", slug: "proofing" },
     ],
     menu: [
-      { id: 1, label: "Home", href: "/", sortOrder: 1 },
-      { id: 2, label: "Portfolio", href: "/portfolio", sortOrder: 2 },
-      { id: 3, label: "Journal", href: "/journal", sortOrder: 3 },
-      { id: 4, label: "About", href: "/about", sortOrder: 4 },
-      { id: 5, label: "Contact", href: "/contact", sortOrder: 5 },
+      { id: 1, label: "Home", href: "/", sortOrder: 1, placement: "header" },
+      { id: 2, label: "Portfolio", href: "/portfolio", sortOrder: 2, placement: "header" },
+      { id: 3, label: "Journal", href: "/journal", sortOrder: 3, placement: "header" },
+      { id: 4, label: "About", href: "/about", sortOrder: 4, placement: "header" },
+      { id: 5, label: "Contact", href: "/contact", sortOrder: 5, placement: "both" },
+      { id: 6, label: "Journal", href: "/journal", sortOrder: 6, placement: "footer" },
+      { id: 7, label: "About", href: "/about", sortOrder: 7, placement: "footer" },
     ],
     plugins: [
-      { id: "contact-form", name: "Contact Form", description: "Adds a working message form to the Contact page.", enabled: true, settings: {} },
-      { id: "portfolio-filter", name: "Portfolio Grid Filter", description: "Adds category chips so visitors can filter the portfolio grid.", enabled: true, settings: {} },
-      { id: "social-share", name: "Social Share Buttons", description: "Adds share buttons at the end of each journal post.", enabled: true, settings: {} },
-      { id: "reading-time", name: "Reading Time Badge", description: "Shows a short reading-time badge on journal posts.", enabled: true, settings: {} },
+      { id: "announcement-bar", name: "Announcement Bar", description: "Shows a short studio note above the header on every public page.", enabled: true, settings: { text: "Now booking spring book and editorial projects." } },
+      { id: "contact-form", name: "Inquiry Form", description: "Adds a working project inquiry form to the Contact page. Messages appear in the studio.", enabled: true, settings: {} },
+      { id: "newsletter-capture", name: "Newsletter Capture", description: "Adds a quiet email capture in the footer for studio notes.", enabled: true, settings: { title: "Studio notes", body: "A short letter when a new print study is posted." } },
+      { id: "reading-progress", name: "Reading Progress Bar", description: "Shows a thin progress line while a visitor reads a journal entry.", enabled: true, settings: {} },
+      { id: "related-work", name: "Related Work", description: "Shows neighboring journal entries and portfolio pieces at the end of a story.", enabled: true, settings: {} },
+      { id: "portfolio-filter", name: "Portfolio Filter", description: "Adds category pills so visitors can filter the portfolio grid.", enabled: true, settings: {} },
+      { id: "social-share", name: "Share Links", description: "Adds share links at the end of each journal post.", enabled: true, settings: {} },
+      { id: "reading-time", name: "Reading Time", description: "Shows a short reading-time label on journal posts.", enabled: true, settings: {} },
     ],
     widgets: [
       { id: "about-studio", name: "About Studio", enabled: true, sortOrder: 1, settings: { title: "About the studio", body: "BaBBled LLC is Brooke Howard’s studio for editorial, book, and print-ready design." } },
       { id: "recent-posts", name: "Recent Posts", enabled: true, sortOrder: 2, settings: { title: "From the journal", count: 3 } },
       { id: "category-list", name: "Category List", enabled: true, sortOrder: 3, settings: { title: "Categories" } },
-      { id: "newsletter", name: "Newsletter Box", enabled: true, sortOrder: 4, settings: { title: "Studio notes", body: "A short letter when a new print study is posted.", button: "Keep me posted" } },
+      { id: "newsletter", name: "Newsletter Box", enabled: false, sortOrder: 4, settings: { title: "Studio notes", body: "A short letter when a new print study is posted.", button: "Keep me posted" } },
     ],
     projects: [
-      { id: 1, title: "Margins & Measure", category: "Books", summary: "A cloth-bound field guide whose cover is built from rules, a copper accent, and a quiet title.", mediaId: 1, year: "2026" },
-      { id: 2, title: "Harbor Review, Issue 14", category: "Editorial", summary: "A winter spread with a wide gutter, margin captions, and a photograph grid that does not crowd the type.", mediaId: 2, year: "2026" },
-      { id: 3, title: "Press Sheet Study", category: "Print", summary: "A production sheet that shows trim, bleed, crop marks, and color bars before a job goes to press.", mediaId: 3, year: "2025" },
-      { id: 4, title: "Folio No. 3", category: "Print", summary: "An uncoated stationery suite where the fold is part of the reading order.", mediaId: 6, year: "2025" },
+      { id: 1, title: "Margins & Measure", slug: "margins-and-measure", category: "Books", summary: "A cloth-bound field guide whose cover is built from rules, a copper accent, and a quiet title.", detail: "The cover study tests how little a book needs: a title, a rule, and enough margin for the hand. The interior measure stays short enough for long reading.", mediaId: 1, year: "2026" },
+      { id: 2, title: "Harbor Review, Issue 14", slug: "harbor-review-14", category: "Editorial", summary: "A winter spread with a wide gutter, margin captions, and a photograph grid that does not crowd the type.", detail: "The spread keeps the photograph large and the caption in the margin, so the page can be read without the image fighting the text.", mediaId: 2, year: "2026" },
+      { id: 3, title: "Press Sheet Study", slug: "press-sheet-study", category: "Print", summary: "A production sheet that shows trim, bleed, crop marks, and color bars before a job goes to press.", detail: "This sheet is a production check, not a poster. Trim, bleed, and color bars sit where a press operator expects them.", mediaId: 3, year: "2025" },
+      { id: 4, title: "Folio No. 3", slug: "folio-no-3", category: "Print", summary: "An uncoated stationery suite where the fold is part of the reading order.", detail: "The folio is designed around the fold. Type, rule, and empty panel each have a job once the sheet is opened.", mediaId: 6, year: "2025" },
     ],
     messages: [],
+    subscribers: [],
   };
 }
 

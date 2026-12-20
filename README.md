@@ -1,6 +1,6 @@
 # BaBBled LLC CMS Playground
 
-A friendly content management system for **BaBBled LLC**, Brooke Howard’s editorial, book, and print-ready design studio. It is also a hands-on practice sandbox for Everett Community College **GRAPH 242 (Content Management Systems)** and a color-coded ELI5 learning playground.
+A studio CMS for **BaBBled LLC**, Brooke Howard’s editorial, book, and print-ready design studio. The default view is a clean commercial editor. **Guided Mode** turns on the plain-language GRAPH 242 notes, X-Ray explanations, and practice missions when you want the learning layer.
 
 The live studio website and the CMS share one database. Change a page, theme, menu, or plugin in the CMS and the live site updates. Content stays put when the theme changes.
 

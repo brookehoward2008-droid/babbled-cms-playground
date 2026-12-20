@@ -1,4 +1,5 @@
 import { createStarterState } from "./starterState.js";
+import { THEME_DEFAULTS } from "./format.js";
 
 const STATE_KEY = "babbled-cms-v1";
 const ROLE_KEY = "babbled-cms-role";
@@ -122,9 +123,53 @@ function writeState(state) {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+function migrateState(state) {
+  const starter = createStarterState();
+  let changed = false;
+  if (state.uiVersion !== 2) {
+    state.uiVersion = 2;
+    state.learningGuides = false;
+    changed = true;
+  }
+  state.appearance = { ...starter.appearance, ...(state.appearance || {}) };
+  if (!state.appearance.typePairing) {
+    Object.assign(state.appearance, THEME_DEFAULTS[state.appearance.theme] || THEME_DEFAULTS["editorial-print"]);
+    changed = true;
+  }
+  state.menu = (state.menu || []).map((item) => ({ ...item, placement: item.placement || "header" }));
+  const pluginIds = new Set((state.plugins || []).map((plugin) => plugin.id));
+  for (const plugin of starter.plugins) {
+    if (!pluginIds.has(plugin.id)) {
+      state.plugins.push(plugin);
+      changed = true;
+    } else if (plugin.id === "contact-form") {
+      const current = state.plugins.find((item) => item.id === "contact-form");
+      if (current && current.name === "Contact Form") {
+        current.name = "Inquiry Form";
+        current.description = plugin.description;
+        changed = true;
+      }
+    }
+  }
+  state.projects = (state.projects || []).map((project) => {
+    const seeded = starter.projects.find((item) => item.id === project.id);
+    return {
+      ...project,
+      slug: project.slug || seeded?.slug || slugify(project.title),
+      detail: project.detail || seeded?.detail || project.summary,
+    };
+  });
+  if (!Array.isArray(state.subscribers)) {
+    state.subscribers = [];
+    changed = true;
+  }
+  if (changed) writeState(state);
+  return state;
+}
+
 function loadState() {
   const existing = readState();
-  if (existing) return existing;
+  if (existing) return migrateState(existing);
   const starter = createStarterState();
   writeState(starter);
   return starter;
@@ -243,7 +288,7 @@ async function bootstrap() {
   );
   return {
     role: currentRole(),
-    learningGuides: state.learningGuides !== false,
+    learningGuides: state.learningGuides === true,
     appearance: state.appearance,
     childCss: state.childCss,
     seo: state.seo,
@@ -267,6 +312,7 @@ async function bootstrap() {
       plugins: state.plugins.length,
     },
     messages: [...state.messages].sort((a, b) => b.id - a.id),
+    subscribers: [...(state.subscribers || [])].sort((a, b) => b.id - a.id),
   };
 }
 
@@ -497,6 +543,7 @@ export const localCms = {
       label: String(item.label || "Link").trim() || "Link",
       href: String(item.href || "/").trim() || "/",
       sortOrder: index + 1,
+      placement: ["header", "footer", "both"].includes(item.placement) ? item.placement : "header",
     }));
     flag(state, "menu_changed");
     save(state);
@@ -550,8 +597,12 @@ export const localCms = {
   async saveAppearance(body) {
     assertCan("*");
     const state = loadState();
-    if (body?.theme && body.theme !== state.appearance.theme) flag(state, "theme_switched");
-    state.appearance = { ...state.appearance, ...(body || {}) };
+    if (body?.theme && body.theme !== state.appearance.theme) {
+      flag(state, "theme_switched");
+      state.appearance = { ...state.appearance, ...(THEME_DEFAULTS[body.theme] || {}), ...(body || {}) };
+    } else {
+      state.appearance = { ...state.appearance, ...(body || {}) };
+    }
     save(state);
     return state.appearance;
   },
@@ -618,4 +669,68 @@ export const localCms = {
     save(state);
     return { ok: true };
   },
+
+  async subscribe(body) {
+    const state = loadState();
+    const plugin = state.plugins.find((item) => item.id === "newsletter-capture");
+    if (!plugin?.enabled) throw new Error("Newsletter capture is turned off.");
+    const email = String(body?.email || "").trim();
+    if (!email || !email.includes("@")) throw new Error("A valid email is needed.");
+    if (!(state.subscribers || []).some((item) => item.email === email)) {
+      state.subscribers = state.subscribers || [];
+      state.nextIds.message = state.nextIds.message || 1;
+      state.subscribers.push({ id: state.nextIds.message++, email, createdAt: nowIso() });
+      save(state);
+    }
+    return { ok: true };
+  },
+
+  async exportBackup() {
+    const state = loadState();
+    const files = {};
+    for (const item of state.media) {
+      if (item.storage !== "idb") continue;
+      const blob = await idbGet(item.id);
+      if (!blob) continue;
+      files[item.id] = await blobToDataUrl(blob);
+    }
+    return { kind: "babbled-cms-backup", exportedAt: nowIso(), state, files };
+  },
+
+  async importBackup(payload) {
+    assertCan("*");
+    const backup = typeof payload === "string" ? JSON.parse(payload) : payload;
+    const state = backup?.state || backup;
+    if (!state || state.version !== 1 || !Array.isArray(state.pages) || !Array.isArray(state.posts)) {
+      throw new Error("That file is not a BaBBled studio backup.");
+    }
+    for (const url of objectUrls.values()) URL.revokeObjectURL(url);
+    objectUrls.clear();
+    await idbClear();
+    const files = backup.files || {};
+    for (const [id, dataUrl] of Object.entries(files)) {
+      await idbPut(Number(id), dataUrlToBlob(dataUrl));
+    }
+    state.uiVersion = 2;
+    save(migrateState(state));
+    return bootstrap();
+  },
 };
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [header, body] = String(dataUrl).split(",");
+  const mime = header.match(/data:(.*?);/)?.[1] || "application/octet-stream";
+  const binary = atob(body || "");
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}

@@ -1,50 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { api, pagePath, pluginOn, readingMinutes } from "../api.js";
+import { api, pluginOn, readingMinutes } from "../api.js";
+import { renderInline } from "../format.js";
 
 const XRAY = {
-  header: {
-    label: "Header",
-    color: "design",
-    text: "This is your Header. It lives in the Theme, so changing the studio name or logo here updates every page at once.",
-    jump: "/admin/appearance",
-  },
-  nav: {
-    label: "Nav Menu",
-    color: "structure",
-    text: "This is the Navigation Menu. It is the map of the site. Adding or moving a link changes how visitors travel, not the words on a page.",
-    jump: "/admin/menus",
-  },
-  content: {
-    label: "Page / Post Content",
-    color: "content",
-    text: "This is the main content. Pages and posts live in the database. A theme can change the clothes, but these words stay the same.",
-    jump: "/admin/pages",
-  },
-  sidebar: {
-    label: "Sidebar Widgets",
-    color: "extras",
-    text: "These are Sidebar Widgets. They are small extra cards, like Recent Posts or a newsletter box, and you can turn them on, off, or reorder them.",
-    jump: "/admin/plugins",
-  },
-  footer: {
-    label: "Footer",
-    color: "design",
-    text: "This is the Footer. Like the header, it belongs to the Theme and layout, so one edit can update the bottom of every page.",
-    jump: "/admin/appearance",
-  },
-  seo: {
-    label: "SEO Snippet",
-    color: "settings",
-    text: "This is the SEO snippet. Visitors do not see it on the page. Google uses the title and description as the label in search results.",
-    jump: "/admin/seo",
-  },
+  header: { label: "Header", color: "design", text: "Header and brand live in Design. One change updates every page.", jump: "/admin/appearance" },
+  nav: { label: "Navigation", color: "structure", text: "The menu is Structure. It changes how visitors move, not the words on a page.", jump: "/admin/menus" },
+  content: { label: "Content", color: "content", text: "Pages, posts, and projects live in Content.", jump: "/admin/pages" },
+  sidebar: { label: "Sidebar", color: "extras", text: "Sidebar widgets are Extras.", jump: "/admin/plugins" },
+  footer: { label: "Footer", color: "design", text: "The footer belongs to Design and layout.", jump: "/admin/appearance" },
+  seo: { label: "SEO", color: "settings", text: "Search title and description live in Settings.", jump: "/admin/settings" },
 };
 
 function useSite() {
   const [site, setSite] = useState(null);
   const [error, setError] = useState("");
-
   async function reload() {
     try {
       setSite(await api.site());
@@ -53,12 +23,14 @@ function useSite() {
       setError(err.message);
     }
   }
-
   useEffect(() => {
     reload();
   }, []);
-
   return { site, error, reload };
+}
+
+function Inline({ text }) {
+  return <span dangerouslySetInnerHTML={{ __html: renderInline(text) }} />;
 }
 
 function Blocks({ blocks, mediaById }) {
@@ -66,7 +38,7 @@ function Blocks({ blocks, mediaById }) {
     <div className="blocks">
       {(blocks || []).map((block, index) => {
         if (block.type === "heading") {
-          const Tag = block.level === 1 ? "h1" : "h2";
+          const Tag = block.level === 1 ? "h1" : block.level === 3 ? "h3" : "h2";
           return <Tag key={index}>{block.text}</Tag>;
         }
         if (block.type === "image") {
@@ -79,14 +51,27 @@ function Blocks({ blocks, mediaById }) {
             </figure>
           );
         }
-        if (block.type === "callout") {
+        if (block.type === "quote" || block.type === "callout") {
           return (
-            <aside className="callout" key={index}>
-              {block.text}
-            </aside>
+            <blockquote className="pull-quote" key={index}>
+              <Inline text={block.text} />
+            </blockquote>
           );
         }
-        return <p key={index}>{block.text}</p>;
+        if (block.type === "list") {
+          return (
+            <ul key={index}>
+              {(block.items || []).filter(Boolean).map((item, itemIndex) => (
+                <li key={itemIndex}><Inline text={item} /></li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={index}>
+            <Inline text={block.text} />
+          </p>
+        );
       })}
     </div>
   );
@@ -104,28 +89,30 @@ function XrayFrame({ region, xray, selected, onSelect, children, className = "" 
         onSelect(region);
       }}
     >
-      <button type="button" className={`xray-tag tag-${meta.color}`}>
-        {meta.label}
-      </button>
+      <button type="button" className={`xray-tag tag-${meta.color}`}>{meta.label}</button>
       {children}
     </div>
   );
 }
 
-function Sidebar({ site }) {
+function menuItems(site, placement) {
+  return (site.menu || []).filter((item) => {
+    const where = item.placement || "header";
+    return where === placement || where === "both";
+  });
+}
+
+function menuTarget(href, embed) {
+  if (!embed) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}embed=1`;
+}
+
+function Sidebar({ site, embed }) {
   const widgets = (site.widgets || []).filter((widget) => widget.enabled);
   if (!site.appearance?.showSidebar || widgets.length === 0) return null;
   return (
     <aside className="site-sidebar">
       {widgets.map((widget) => {
-        if (widget.id === "about-studio") {
-          return (
-            <section className="widget" key={widget.id}>
-              <h2>{widget.settings.title || "About the studio"}</h2>
-              <p>{widget.settings.body}</p>
-            </section>
-          );
-        }
         if (widget.id === "recent-posts") {
           const count = Number(widget.settings.count || 3);
           return (
@@ -134,7 +121,7 @@ function Sidebar({ site }) {
               <ul>
                 {site.posts.slice(0, count).map((post) => (
                   <li key={post.id}>
-                    <Link to={`/journal/${post.slug}`}>{post.title}</Link>
+                    <Link to={embed ? `/journal/${post.slug}?embed=1` : `/journal/${post.slug}`}>{post.title}</Link>
                   </li>
                 ))}
               </ul>
@@ -155,9 +142,8 @@ function Sidebar({ site }) {
         }
         return (
           <section className="widget" key={widget.id}>
-            <h2>{widget.settings.title || "Studio notes"}</h2>
+            <h2>{widget.settings.title || widget.name}</h2>
             <p>{widget.settings.body}</p>
-            <NewsletterButton label={widget.settings.button || "Keep me posted"} />
           </section>
         );
       })}
@@ -165,7 +151,7 @@ function Sidebar({ site }) {
   );
 }
 
-function Portfolio({ site }) {
+function Portfolio({ site, embed }) {
   const [filter, setFilter] = useState("All");
   const categories = ["All", ...new Set(site.projects.map((project) => project.category))];
   const showFilter = pluginOn(site, "portfolio-filter");
@@ -175,12 +161,7 @@ function Portfolio({ site }) {
       {showFilter && (
         <div className="filter-row" role="tablist" aria-label="Portfolio filters">
           {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              className={filter === category ? "is-on" : ""}
-              onClick={() => setFilter(category)}
-            >
+            <button key={category} type="button" className={filter === category ? "is-on" : ""} onClick={() => setFilter(category)}>
               {category}
             </button>
           ))}
@@ -189,14 +170,15 @@ function Portfolio({ site }) {
       <div className="project-grid">
         {projects.map((project) => {
           const media = site.mediaById[project.mediaId];
+          const href = embed ? `/work/${project.slug}?embed=1` : `/work/${project.slug}`;
           return (
             <article className="project-card" key={project.id}>
-              {media && <img src={media.url} alt={media.alt || project.title} />}
-              <p className="eyebrow">
-                {project.category} · {project.year}
-              </p>
-              <h2>{project.title}</h2>
-              <p>{project.summary}</p>
+              <Link to={href} className="project-link">
+                {media && <img src={media.url} alt={media.alt || project.title} />}
+                <p className="eyebrow">{project.category} · {project.year}</p>
+                <h2>{project.title}</h2>
+                <p>{project.summary}</p>
+              </Link>
             </article>
           );
         })}
@@ -205,18 +187,14 @@ function Portfolio({ site }) {
   );
 }
 
-function ContactForm() {
+function InquiryForm() {
   const [status, setStatus] = useState("");
   async function onSubmit(event) {
     event.preventDefault();
     const formEl = event.currentTarget;
     const form = new FormData(formEl);
     try {
-      await api.sendContact({
-        name: form.get("name"),
-        email: form.get("email"),
-        message: form.get("message"),
-      });
+      await api.sendContact({ name: form.get("name"), email: form.get("email"), message: form.get("message") });
       formEl.reset();
       setStatus("Thank you. The studio has the note.");
     } catch (err) {
@@ -225,21 +203,40 @@ function ContactForm() {
   }
   return (
     <form className="contact-form" onSubmit={onSubmit}>
-      <label>
-        Name
-        <input name="name" required />
-      </label>
+      <label>Name<input name="name" required /></label>
+      <label>Email<input name="email" type="email" required /></label>
+      <label>Project note<textarea name="message" rows="5" required /></label>
+      <button type="submit" className="site-button">Send inquiry</button>
+      {status && <p className="form-status">{status}</p>}
+    </form>
+  );
+}
+
+function NewsletterForm({ plugin }) {
+  const [status, setStatus] = useState("");
+  async function onSubmit(event) {
+    event.preventDefault();
+    const formEl = event.currentTarget;
+    const email = new FormData(formEl).get("email");
+    try {
+      await api.subscribe({ email });
+      formEl.reset();
+      setStatus("You are on the studio list.");
+    } catch (err) {
+      setStatus(err.message);
+    }
+  }
+  return (
+    <form className="newsletter-form" onSubmit={onSubmit}>
+      <div>
+        <strong>{plugin?.settings?.title || "Studio notes"}</strong>
+        <p>{plugin?.settings?.body || "A short letter when a new print study is posted."}</p>
+      </div>
       <label>
         Email
-        <input name="email" type="email" required />
+        <input name="email" type="email" required placeholder="studio@example.com" />
       </label>
-      <label>
-        Message
-        <textarea name="message" rows="5" required />
-      </label>
-      <button type="submit" className="site-button">
-        Send to the studio
-      </button>
+      <button type="submit" className="site-button">Subscribe</button>
       {status && <p className="form-status">{status}</p>}
     </form>
   );
@@ -251,9 +248,7 @@ function ShareButtons({ title }) {
   return (
     <div className="share-row">
       <span>Share</span>
-      <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">
-        Post
-      </a>
+      <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">Post</a>
       <button
         type="button"
         onClick={async () => {
@@ -271,18 +266,45 @@ function ShareButtons({ title }) {
   );
 }
 
-function NewsletterButton({ label }) {
-  const [joined, setJoined] = useState(false);
+function Related({ site, post, embed }) {
+  if (!pluginOn(site, "related-work")) return null;
+  const posts = site.posts.filter((item) => item.id !== post?.id).slice(0, 2);
+  const projects = site.projects.slice(0, 2);
   return (
-    <button type="button" className="site-button" onClick={() => setJoined(true)}>
-      {joined ? "You are on the list" : label}
-    </button>
+    <section className="related-work">
+      <h2>Related work</h2>
+      <div className="related-grid">
+        {posts.map((item) => (
+          <Link key={`post-${item.id}`} to={embed ? `/journal/${item.slug}?embed=1` : `/journal/${item.slug}`}>
+            <span className="eyebrow">Journal</span>
+            <strong>{item.title}</strong>
+          </Link>
+        ))}
+        {projects.map((item) => (
+          <Link key={`project-${item.id}`} to={embed ? `/work/${item.slug}?embed=1` : `/work/${item.slug}`}>
+            <span className="eyebrow">{item.category}</span>
+            <strong>{item.title}</strong>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
-function menuTarget(href, embed) {
-  if (!embed) return href;
-  return `${href}${href.includes("?") ? "&" : "?"}embed=1`;
+function ReadingProgress({ active }) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (!active) return undefined;
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [active]);
+  if (!active) return null;
+  return <div className="reading-progress" style={{ width: `${progress}%` }} aria-hidden="true" />;
 }
 
 export default function SiteApp() {
@@ -293,6 +315,10 @@ export default function SiteApp() {
   const embed = params.get("embed") === "1";
   const [xray, setXray] = useState(params.get("xray") === "1");
   const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    setXray(params.get("xray") === "1");
+  }, [location.search]);
 
   useEffect(() => {
     function onMessage(event) {
@@ -316,6 +342,10 @@ export default function SiteApp() {
       const slug = path.slice("/journal/".length);
       return { kind: "post", post: site.posts.find((post) => post.slug === slug) };
     }
+    if (path.startsWith("/work/")) {
+      const slug = path.slice("/work/".length);
+      return { kind: "project", project: site.projects.find((project) => project.slug === slug) };
+    }
     const slug = path === "/" ? "home" : path.slice(1);
     return { kind: "page", page: site.pages.find((page) => page.slug === slug) };
   }, [site, location.pathname]);
@@ -333,9 +363,11 @@ export default function SiteApp() {
       title = view.post.seoTitle || `${view.post.title} ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
       description = view.post.seoDescription || view.post.excerpt || description;
     }
-    if (view.kind === "journal") {
-      title = `Journal ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
+    if (view.kind === "project" && view.project) {
+      title = `${view.project.title} ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
+      description = view.project.summary || description;
     }
+    if (view.kind === "journal") title = `Journal ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
     document.title = title;
     let tag = document.querySelector('meta[name="description"]');
     if (!tag) {
@@ -357,31 +389,41 @@ export default function SiteApp() {
 
   const theme = site.appearance?.theme || "editorial-print";
   const accent = site.appearance?.accent || "#9a3412";
+  const announcement = site.plugins?.find((plugin) => plugin.id === "announcement-bar");
+  const newsletter = site.plugins?.find((plugin) => plugin.id === "newsletter-capture");
+  const radius = Number(site.appearance?.radius ?? 0);
+  const density = site.appearance?.density || "regular";
+  const scale = site.appearance?.typeScale || "regular";
+  const pairing = site.appearance?.typePairing || "editorial";
   const seoTitle =
-    view.kind === "post"
-      ? view.post?.seoTitle || view.post?.title
-      : view.kind === "page"
-        ? view.page?.seoTitle || view.page?.title
-        : "Journal — BaBBled LLC";
+    view.kind === "post" ? view.post?.seoTitle || view.post?.title
+      : view.kind === "project" ? view.project?.title
+        : view.kind === "page" ? view.page?.seoTitle || view.page?.title
+          : "Journal — BaBBled LLC";
   const seoDescription =
-    view.kind === "post"
-      ? view.post?.seoDescription || view.post?.excerpt
-      : view.kind === "page"
-        ? view.page?.seoDescription
-        : site.seo?.defaultDescription;
+    view.kind === "post" ? view.post?.seoDescription || view.post?.excerpt
+      : view.kind === "project" ? view.project?.summary
+        : view.kind === "page" ? view.page?.seoDescription
+          : site.seo?.defaultDescription;
 
   return (
     <div
-      className={`site theme-${theme} ${embed ? "is-embed" : ""} ${xray ? "xray-on" : ""}`}
-      style={{ "--accent": accent }}
+      className={`site theme-${theme} pair-${pairing} scale-${scale} density-${density} ${embed ? "is-embed" : ""} ${xray ? "xray-on" : ""}`}
+      style={{ "--accent": accent, "--radius": `${radius}px` }}
     >
       <style>{site.childCss || ""}</style>
+      <ReadingProgress active={pluginOn(site, "reading-progress") && view.kind === "post"} />
+
       {xray && (
         <XrayFrame region="seo" xray={xray} selected={selected} onSelect={selectRegion} className="seo-snippet">
           <p className="seo-url">babbled.studio{location.pathname === "/" ? "" : location.pathname}</p>
           <p className="seo-title">{seoTitle}</p>
           <p className="seo-desc">{seoDescription}</p>
         </XrayFrame>
+      )}
+
+      {announcement?.enabled && announcement.settings?.text && (
+        <div className="announce-bar">{announcement.settings.text}</div>
       )}
 
       {site.appearance?.showHeader !== false && (
@@ -394,13 +436,14 @@ export default function SiteApp() {
                 <em>{site.appearance.tagline}</em>
               </span>
             </Link>
+            {!embed && <Link className="studio-admin-link" to="/admin">Studio Admin</Link>}
           </header>
         </XrayFrame>
       )}
 
       <XrayFrame region="nav" xray={xray} selected={selected} onSelect={selectRegion}>
         <nav className="site-nav" aria-label="Main">
-          {site.menu.map((item) => (
+          {menuItems(site, "header").map((item) => (
             <NavLink
               key={item.id}
               to={menuTarget(item.href, embed)}
@@ -418,9 +461,31 @@ export default function SiteApp() {
           <main>
             {view.kind === "page" && view.page && (
               <>
-                <Blocks blocks={view.page.blocks} mediaById={site.mediaById} />
-                {view.page.slug === "portfolio" && <Portfolio site={site} />}
-                {view.page.slug === "contact" && pluginOn(site, "contact-form") && <ContactForm />}
+                {view.page.slug === "home" && (
+                  <section className="hero">
+                    <p className="eyebrow">BaBBled LLC</p>
+                    <Blocks blocks={view.page.blocks.slice(0, 2)} mediaById={site.mediaById} />
+                    <div className="hero-actions">
+                      <Link className="site-button" to={embed ? "/portfolio?embed=1" : "/portfolio"}>View selected work</Link>
+                      <Link className="text-link" to={embed ? "/contact?embed=1" : "/contact"}>Start a project</Link>
+                    </div>
+                  </section>
+                )}
+                {view.page.slug !== "home" && <Blocks blocks={view.page.blocks} mediaById={site.mediaById} />}
+                {view.page.slug === "home" && (
+                  <section className="home-work">
+                    <div className="section-head">
+                      <h2>Selected work</h2>
+                      <Link to={embed ? "/portfolio?embed=1" : "/portfolio"}>All projects</Link>
+                    </div>
+                    <Portfolio site={site} embed={embed} />
+                  </section>
+                )}
+                {view.page.slug === "home" && view.page.blocks.length > 2 && (
+                  <Blocks blocks={view.page.blocks.slice(2)} mediaById={site.mediaById} />
+                )}
+                {view.page.slug === "portfolio" && <Portfolio site={site} embed={embed} />}
+                {view.page.slug === "contact" && pluginOn(site, "contact-form") && <InquiryForm />}
                 {view.page.slug === "contact" && !pluginOn(site, "contact-form") && (
                   <p className="quiet-note">Write to the studio at hello@babbled.studio.</p>
                 )}
@@ -430,7 +495,7 @@ export default function SiteApp() {
             {view.kind === "journal" && (
               <>
                 <h1>Journal</h1>
-                <p>Dated notes from the studio about print, type, and the page.</p>
+                <p className="lede">Dated notes from the studio about print, type, and the page.</p>
                 <div className="journal-list">
                   {site.posts.map((post) => (
                     <article key={post.id}>
@@ -462,15 +527,31 @@ export default function SiteApp() {
                 )}
                 <Blocks blocks={view.post.blocks} mediaById={site.mediaById} />
                 {pluginOn(site, "social-share") && <ShareButtons title={view.post.title} />}
+                <Related site={site} post={view.post} embed={embed} />
               </article>
             )}
             {view.kind === "post" && !view.post && <p>This journal entry is not published.</p>}
+            {view.kind === "project" && view.project && (
+              <article className="project-detail">
+                <p className="eyebrow">{view.project.category} · {view.project.year}</p>
+                <h1>{view.project.title}</h1>
+                {site.mediaById[view.project.mediaId] && (
+                  <figure>
+                    <img src={site.mediaById[view.project.mediaId].url} alt={site.mediaById[view.project.mediaId].alt || view.project.title} />
+                  </figure>
+                )}
+                <p className="lede">{view.project.summary}</p>
+                <p>{view.project.detail}</p>
+                <Related site={site} embed={embed} />
+              </article>
+            )}
+            {view.kind === "project" && !view.project && <p>This project is not in the portfolio.</p>}
           </main>
         </XrayFrame>
 
         {site.appearance?.showSidebar && (
           <XrayFrame region="sidebar" xray={xray} selected={selected} onSelect={selectRegion}>
-            <Sidebar site={site} />
+            <Sidebar site={site} embed={embed} />
           </XrayFrame>
         )}
       </div>
@@ -478,7 +559,16 @@ export default function SiteApp() {
       {site.appearance?.showFooter !== false && (
         <XrayFrame region="footer" xray={xray} selected={selected} onSelect={selectRegion}>
           <footer className="site-footer">
-            <p>{site.appearance.footerText}</p>
+            <div>
+              <strong>{site.appearance.studioName}</strong>
+              <p>{site.appearance.footerText}</p>
+            </div>
+            <nav aria-label="Footer">
+              {menuItems(site, "footer").map((item) => (
+                <Link key={item.id} to={menuTarget(item.href, embed)}>{item.label}</Link>
+              ))}
+            </nav>
+            {newsletter?.enabled && <NewsletterForm plugin={newsletter} />}
           </footer>
         </XrayFrame>
       )}
@@ -488,12 +578,6 @@ export default function SiteApp() {
           <strong>{XRAY[selected].label}</strong>
           <p>{XRAY[selected].text}</p>
         </div>
-      )}
-
-      {!embed && (
-        <Link className="studio-door" to="/admin">
-          Open CMS
-        </Link>
       )}
     </div>
   );

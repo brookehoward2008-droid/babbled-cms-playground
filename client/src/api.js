@@ -12,16 +12,26 @@ export function setStoredRole(role) {
 
 let backendPromise;
 
+function wantsServer() {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  const hashQuery = window.location.hash.includes("?") ? window.location.hash.slice(window.location.hash.indexOf("?") + 1) : "";
+  const hashParams = new URLSearchParams(hashQuery);
+  return params.get("api") === "1" || hashParams.get("api") === "1";
+}
+
 async function hasBackend() {
   if (!backendPromise) {
-    backendPromise = fetch("/api/health", { cache: "no-store" })
-      .then(async (response) => {
-        const type = response.headers.get("content-type") || "";
-        if (!response.ok || !type.includes("application/json")) return false;
-        const data = await response.json();
-        return data?.ok === true;
-      })
-      .catch(() => false);
+    backendPromise = wantsServer()
+      ? fetch("/api/health", { cache: "no-store" })
+          .then(async (response) => {
+            const type = response.headers.get("content-type") || "";
+            if (!response.ok || !type.includes("application/json")) return false;
+            const data = await response.json();
+            return data?.ok === true;
+          })
+          .catch(() => false)
+      : Promise.resolve(false);
   }
   return backendPromise;
 }
@@ -96,21 +106,17 @@ export const api = {
   saveSeo: (body) => call(() => request("/api/seo", { method: "PUT", body: JSON.stringify(body) }), () => localCms.saveSeo(body)),
   sendContact: (body) =>
     call(() => request("/api/contact", { method: "POST", body: JSON.stringify(body) }), () => localCms.sendContact(body)),
+  subscribe: (body) => call(() => Promise.resolve({ ok: true }), () => localCms.subscribe(body)),
+  exportBackup: () => call(() => request("/api/export"), () => localCms.exportBackup()),
+  importBackup: (payload) =>
+    call(() => request("/api/import", { method: "POST", body: JSON.stringify(payload) }), () => localCms.importBackup(payload)),
 };
 
 export function pluginOn(site, id) {
   return Boolean(site?.plugins?.find((plugin) => plugin.id === id)?.enabled);
 }
 
-export function readingMinutes(blocks = []) {
-  const words = blocks
-    .map((block) => block.text || block.caption || "")
-    .join(" ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 180));
-}
+export { readingMinutes, wordCount } from "./format.js";
 
 export function pagePath(slug) {
   if (!slug || slug === "home") return "/";

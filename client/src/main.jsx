@@ -12,6 +12,7 @@ function Root() {
       <Route path="/admin/*" element={<AdminApp />} />
       <Route path="/journal/:slug" element={<SiteApp />} />
       <Route path="/journal" element={<SiteApp />} />
+      <Route path="/work/:slug" element={<SiteApp />} />
       <Route path="/:slug" element={<SiteApp />} />
       <Route path="/" element={<SiteApp />} />
       <Route path="*" element={<Navigate to="/" replace />} />
