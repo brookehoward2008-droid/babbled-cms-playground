@@ -39,7 +39,7 @@ export default function BlockEditor({ blocks, media, onChange, disabled }) {
           : type === "image"
             ? { type: "image", mediaId: media[0]?.id || null, caption: "" }
             : type === "quote"
-              ? { type: "quote", text: "A sentence worth setting apart." }
+              ? { type: "quote", text: "Quote a line from this article." }
               : type === "list"
                 ? { type: "list", items: ["First point", "Second point"] }
                 : { type: "paragraph", text: "" };

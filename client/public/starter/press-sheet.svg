@@ -1,21 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" role="img" aria-label="Print-ready press sheet with crop marks">
-  <rect width="1400" height="1000" fill="#f7f4ee"/>
-  <g stroke="#222" stroke-width="2">
+  <rect width="1400" height="1000" fill="#f8f8f6"/>
+  <g stroke="#111111" stroke-width="2">
     <path d="M80 40 v40 M60 60 h40"/>
     <path d="M1320 40 v40 M1300 60 h40"/>
     <path d="M80 960 v-40 M60 940 h40"/>
     <path d="M1320 960 v-40 M1300 940 h40"/>
   </g>
-  <rect x="140" y="120" width="1120" height="760" fill="#fff" stroke="#222" stroke-width="1.5"/>
-  <rect x="140" y="120" width="1120" height="760" fill="none" stroke="#c45c26" stroke-dasharray="8 8" stroke-width="2"/>
-  <text x="180" y="190" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="20" letter-spacing="3">PRESS SHEET  ·  TRIM 8.5 × 11  ·  BLEED 0.125 IN</text>
-  <text x="180" y="320" fill="#1a1a1a" font-family="Georgia, serif" font-size="64">Keep the ink</text>
-  <text x="180" y="400" fill="#1a1a1a" font-family="Georgia, serif" font-size="64">inside the safe area</text>
-  <rect x="180" y="460" width="180" height="8" fill="#c45c26"/>
-  <text x="180" y="540" fill="#444" font-family="Helvetica, Arial, sans-serif" font-size="24">Crop marks live outside the trim. Bleed lives outside the crop.</text>
-  <text x="180" y="580" fill="#444" font-family="Helvetica, Arial, sans-serif" font-size="24">Nothing important sits on the fold or the edge.</text>
+  <rect x="140" y="120" width="1120" height="760" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+  <rect x="140" y="120" width="1120" height="760" fill="none" stroke="#1f3a5f" stroke-dasharray="8 8" stroke-width="2"/>
+  <text x="180" y="190" fill="#111111" font-family="Helvetica, Arial, sans-serif" font-size="20" letter-spacing="2">PRESS SHEET. TRIM 8.5 X 11. BLEED 0.125 IN</text>
+  <text x="180" y="320" fill="#111111" font-family="Georgia, serif" font-size="64">Keep the ink</text>
+  <text x="180" y="400" fill="#111111" font-family="Georgia, serif" font-size="64">inside the safe area</text>
+  <rect x="180" y="460" width="180" height="4" fill="#111111"/>
+  <text x="180" y="540" fill="#333333" font-family="Helvetica, Arial, sans-serif" font-size="24">Crop marks sit outside the trim. Bleed sits outside the crop.</text>
   <rect x="180" y="680" width="220" height="120" fill="#1f3a5f"/>
-  <rect x="420" y="680" width="220" height="120" fill="#c45c26"/>
-  <rect x="660" y="680" width="220" height="120" fill="#e7d7c1"/>
-  <text x="180" y="850" fill="#666" font-family="Helvetica, Arial, sans-serif" font-size="18">BaBBled LLC  ·  print production study</text>
+  <rect x="420" y="680" width="220" height="120" fill="#111111"/>
+  <rect x="660" y="680" width="220" height="120" fill="#d9d9d4"/>
+  <text x="180" y="850" fill="#555555" font-family="Helvetica, Arial, sans-serif" font-size="18">BaBBled LLC print production study</text>
 </svg>

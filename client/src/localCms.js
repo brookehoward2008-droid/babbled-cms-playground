@@ -7,12 +7,12 @@ const DB_NAME = "babbled-cms-media";
 const STORE = "files";
 
 const MISSIONS = [
-  { id: "pages-posts", title: "Edit a Page, then publish a new Blog Post", why: "Pages stay put, like Home or About. Posts are dated journal entries that show up newest first.", flags: ["page_edited", "post_published"] },
-  { id: "media-alt", title: "Add an image and give it Alt Text", why: "Alt text is a short sentence that describes the picture for people who cannot see it, and for search engines.", flags: ["media_with_alt"] },
-  { id: "menu", title: "Rearrange or add a link in the Navigation Menu", why: "The menu is the map of the site. Changing it changes how visitors move around, not the words on the pages.", flags: ["menu_changed"] },
-  { id: "theme-css", title: "Switch Themes and add a Child Theme CSS override", why: "A theme is the outfit. A child theme is a sticky note of extra style on top, so the original outfit stays safe.", flags: ["theme_switched", "child_css_saved"] },
-  { id: "plugins-widgets", title: "Turn a Plugin on or off and customize a Sidebar Widget", why: "Plugins add extras, like a contact form. Widgets are small cards that sit in the sidebar.", flags: ["plugin_toggled", "widget_changed"] },
-  { id: "seo-roles", title: "Update SEO text, then try a different User Role", why: "SEO is the label Google reads. Roles decide who is allowed to change the studio.", flags: ["seo_updated", "role_switched"] },
+  { id: "pages-posts", title: "Edit a Page, then publish a new Blog Post", why: "Pages stay put, like Home or About. Posts are dated journal entries.", flags: ["page_edited", "post_published"] },
+  { id: "media-alt", title: "Add an image and give it Alt Text", why: "Alt text is a short sentence that describes the picture for someone who cannot see it.", flags: ["media_with_alt"] },
+  { id: "menu", title: "Rearrange or add a link in the Navigation Menu", why: "The menu changes how visitors move around the site. It does not rewrite the words on a page.", flags: ["menu_changed"] },
+  { id: "theme-css", title: "Switch Themes and add a Child Theme CSS override", why: "A theme sets layout and type. Child theme CSS adds extra style on top of that theme.", flags: ["theme_switched", "child_css_saved"] },
+  { id: "plugins-widgets", title: "Turn a Plugin on or off and customize a Sidebar Widget", why: "A plugin can add the inquiry form. A widget is a small block in the sidebar.", flags: ["plugin_toggled", "widget_changed"] },
+  { id: "seo-roles", title: "Update SEO text, then try a different User Role", why: "SEO is the title and description a search result can show. A role decides who can edit the studio.", flags: ["seo_updated", "role_switched"] },
 ];
 
 const RULES = {
@@ -126,9 +126,34 @@ function writeState(state) {
 function migrateState(state) {
   const starter = createStarterState();
   let changed = false;
-  if (state.uiVersion !== 2) {
+  if (state.uiVersion !== 2 && state.uiVersion !== 3) {
     state.uiVersion = 2;
     state.learningGuides = false;
+    changed = true;
+  }
+  if (state.uiVersion !== 3) {
+    state.uiVersion = 3;
+    state.appearance = { ...starter.appearance };
+    state.seo = { ...starter.seo };
+    state.pages = starter.pages.map((page) => ({ ...page, blocks: page.blocks.map((block) => ({ ...block })) }));
+    state.posts = starter.posts.map((post) => ({ ...post, blocks: post.blocks.map((block) => ({ ...block, items: block.items ? [...block.items] : undefined })) }));
+    state.projects = starter.projects.map((project) => ({ ...project }));
+    const mediaIds = new Set((state.media || []).map((item) => item.id));
+    state.media = (state.media || []).map((item) => {
+      const seeded = starter.media.find((media) => media.id === item.id && media.storage === "starter");
+      return seeded ? { ...item, alt: seeded.alt, caption: seeded.caption } : item;
+    });
+    for (const seeded of starter.media) {
+      if (!mediaIds.has(seeded.id)) state.media.push({ ...seeded });
+    }
+    state.plugins = starter.plugins.map((plugin) => {
+      const current = (state.plugins || []).find((item) => item.id === plugin.id);
+      return { ...plugin, enabled: current ? current.enabled : plugin.enabled };
+    });
+    state.widgets = starter.widgets.map((widget) => {
+      const current = (state.widgets || []).find((item) => item.id === widget.id);
+      return current ? { ...widget, enabled: current.enabled } : widget;
+    });
     changed = true;
   }
   state.appearance = { ...starter.appearance, ...(state.appearance || {}) };
@@ -215,6 +240,7 @@ async function mediaUrl(item) {
 }
 
 async function serializeMedia(item) {
+  if (!item?.id) return null;
   return {
     id: item.id,
     filename: item.filename,
@@ -483,7 +509,7 @@ export const localCms = {
     const file = form.get("file");
     if (!file) throw new Error("Choose an image to upload.");
     const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
-    if (!allowed.includes(file.type)) throw new Error("Please upload a JPG, PNG, WebP, GIF, or SVG image.");
+    if (!allowed.includes(file.type)) throw new Error("That image type is not accepted.");
     if (file.size > 8 * 1024 * 1024) throw new Error("Please choose an image smaller than 8 MB.");
     const state = loadState();
     const id = state.nextIds.media++;
@@ -658,7 +684,7 @@ export const localCms = {
     const name = String(body?.name || "").trim();
     const email = String(body?.email || "").trim();
     const message = String(body?.message || "").trim();
-    if (!name || !email || !message) throw new Error("Name, email, and message are all needed.");
+    if (!name || !email || !message) throw new Error("Fill in every field on the form.");
     state.messages.push({
       id: state.nextIds.message++,
       name,
@@ -711,7 +737,6 @@ export const localCms = {
     for (const [id, dataUrl] of Object.entries(files)) {
       await idbPut(Number(id), dataUrlToBlob(dataUrl));
     }
-    state.uiVersion = 2;
     save(migrateState(state));
     return bootstrap();
   },

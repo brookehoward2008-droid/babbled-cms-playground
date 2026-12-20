@@ -44,7 +44,7 @@ const upload = multer({
   limits: { fileSize: 8 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ok = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"].includes(file.mimetype);
-    cb(ok ? null : new Error("Please upload a JPG, PNG, WebP, GIF, or SVG image."), ok);
+    cb(ok ? null : new Error("That image type is not accepted."), ok);
   },
 });
 
@@ -246,7 +246,7 @@ app.post("/api/contact", (req, res) => {
   const name = String(req.body?.name || "").trim();
   const email = String(req.body?.email || "").trim();
   const message = String(req.body?.message || "").trim();
-  if (!name || !email || !message) return res.status(400).json({ error: "Name, email, and message are all needed." });
+  if (!name || !email || !message) return res.status(400).json({ error: "Fill in every field on the form." });
   db.prepare("INSERT INTO contact_messages (name, email, message, created_at) VALUES (?, ?, ?, ?)").run(
     name,
     email,

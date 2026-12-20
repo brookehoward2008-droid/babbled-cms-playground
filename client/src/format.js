@@ -50,7 +50,7 @@ export function themeLabel(id) {
 }
 
 export const THEME_DEFAULTS = {
-  "editorial-print": { typePairing: "editorial", typeScale: "regular", radius: 0, density: "regular", accent: "#9a3412" },
+  "editorial-print": { typePairing: "editorial", typeScale: "regular", radius: 0, density: "regular", accent: "#1f3a5f" },
   "swiss-grid": { typePairing: "swiss", typeScale: "regular", radius: 0, density: "compact", accent: "#e10600" },
   "warm-studio": { typePairing: "warm", typeScale: "regular", radius: 18, density: "roomy", accent: "#b4532a" },
 };

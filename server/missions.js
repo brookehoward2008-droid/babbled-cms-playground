@@ -4,37 +4,37 @@ export const MISSIONS = [
   {
     id: "pages-posts",
     title: "Edit a Page, then publish a new Blog Post",
-    why: "Pages stay put, like Home or About. Posts are dated journal entries that show up newest first.",
+    why: "Pages stay put, like Home or About. Posts are dated journal entries.",
     flags: ["page_edited", "post_published"],
   },
   {
     id: "media-alt",
     title: "Add an image and give it Alt Text",
-    why: "Alt text is a short sentence that describes the picture for people who cannot see it, and for search engines.",
+    why: "Alt text is a short sentence that describes the picture for someone who cannot see it.",
     flags: ["media_with_alt"],
   },
   {
     id: "menu",
     title: "Rearrange or add a link in the Navigation Menu",
-    why: "The menu is the map of the site. Changing it changes how visitors move around, not the words on the pages.",
+    why: "The menu changes how visitors move around the site. It does not rewrite the words on a page.",
     flags: ["menu_changed"],
   },
   {
     id: "theme-css",
     title: "Switch Themes and add a Child Theme CSS override",
-    why: "A theme is the outfit. A child theme is a sticky note of extra style on top, so the original outfit stays safe.",
+    why: "A theme sets layout and type. Child theme CSS adds extra style on top of that theme.",
     flags: ["theme_switched", "child_css_saved"],
   },
   {
     id: "plugins-widgets",
     title: "Turn a Plugin on or off and customize a Sidebar Widget",
-    why: "Plugins add extras, like a contact form. Widgets are small cards that sit in the sidebar.",
+    why: "A plugin can add the inquiry form. A widget is a small block in the sidebar.",
     flags: ["plugin_toggled", "widget_changed"],
   },
   {
     id: "seo-roles",
     title: "Update SEO text, then try a different User Role",
-    why: "SEO is the label Google reads. Roles decide who is allowed to change the studio.",
+    why: "SEO is the title and description a search result can show. A role decides who can edit the studio.",
     flags: ["seo_updated", "role_switched"],
   },
 ];

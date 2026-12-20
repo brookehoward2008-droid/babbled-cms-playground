@@ -17,9 +17,9 @@ const NAV = [
 ];
 
 const ROLE_COPY = {
-  admin: "Can change content, design, structure, extras, and studio settings.",
-  editor: "Can change pages, posts, media, menus, and categories. Design, extras, and settings stay locked.",
-  author: "Can write journal entries and upload media. Pages and studio settings stay locked.",
+  admin: "Can change every part of the studio.",
+  editor: "Can change pages and posts. Design and settings stay locked.",
+  author: "Can write journal entries and upload media.",
   visitor: "Can view the public site. The studio stays closed.",
 };
 
@@ -247,7 +247,7 @@ export default function AdminApp() {
           <div className="palette" role="dialog" aria-label="Quick search" onClick={(event) => event.stopPropagation()}>
             <label>
               Search the studio
-              <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pages, journal, media, settings" />
+              <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pages and journal" />
             </label>
             <ul>
               {matches.length === 0 && <li className="empty">Nothing matches that search.</li>}
@@ -301,11 +301,11 @@ function Overview({ data, guides, run, role, setModal }) {
       <header className="page-head">
         <div>
           <h1>Studio</h1>
-          <p className="lede">BaBBled LLC content, design, and public site in one place.</p>
+          <p className="lede">Edit the BaBBled LLC site from this studio.</p>
         </div>
       </header>
       <Guide show={guides} title="What this studio is">
-        This is the back room of the website. Change words, pictures, menus, and design here. The public site updates from the same saved copy.
+        Change words and pictures here. The public site updates from the same saved copy.
       </Guide>
       <div className="metric-row">
         <article><span className="badge badge-content">Pages</span><strong>{data.counts.pages}</strong></article>
@@ -347,7 +347,7 @@ function Overview({ data, guides, run, role, setModal }) {
 
       <section className="panel">
         <h2>Reset starter studio</h2>
-        <p>Returns pages, journal, media, theme, and extras to the BaBBled starter set.</p>
+        <p>Restores the BaBBled starter pages and theme.</p>
         <button
           type="button"
           className="btn danger"
@@ -404,7 +404,7 @@ function ContentManager({ kind, data, guides, role, run, saveRef, setSaveState, 
   const [pane, setPane] = useState("editor");
   const [device, setDevice] = useState("desktop");
   const stageRef = useRef(null);
-  const [stageWidth, setStageWidth] = useState(640);
+  const [stageWidth, setStageWidth] = useState(0);
 
   const filtered = records.filter((item) => {
     const statusOk = filter === "all" || (filter === "published" ? item.status === "published" : item.status !== "published");
@@ -432,12 +432,16 @@ function ContentManager({ kind, data, guides, role, run, saveRef, setSaveState, 
   useEffect(() => {
     const node = stageRef.current;
     if (!node) return undefined;
-    const update = () => setStageWidth(node.clientWidth);
+    const update = () => {
+      const styles = getComputedStyle(node);
+      const pad = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      setStageWidth(Math.max(0, node.clientWidth - pad));
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [selectedId, pane]);
+  }, [selectedId, pane, draft]);
 
   async function saveDraft() {
     if (!draft || !writable) return;
@@ -455,7 +459,7 @@ function ContentManager({ kind, data, guides, role, run, saveRef, setSaveState, 
   }
 
   const deviceWidth = device === "mobile" ? 390 : device === "tablet" ? 768 : 1280;
-  const previewScale = Math.min(1, Math.max(0.28, (stageWidth - 24) / deviceWidth));
+  const previewScale = stageWidth > 0 ? Math.min(1, stageWidth / deviceWidth) : 0.2;
   const seoTitle = draft?.seoTitle || draft?.title || "";
   const seoDescription = draft?.seoDescription || draft?.excerpt || "";
 
@@ -464,7 +468,7 @@ function ContentManager({ kind, data, guides, role, run, saveRef, setSaveState, 
       <header className="page-head">
         <div>
           <h1>{kind === "page" ? "Pages" : "Journal"}</h1>
-          <p className="lede">{kind === "page" ? "Standing pages such as Home, About, and Contact." : "Dated studio notes."}</p>
+          <p className="lede">{kind === "page" ? "Standing pages such as Home and About." : "Dated studio notes."}</p>
         </div>
         <button
           type="button"
@@ -481,7 +485,7 @@ function ContentManager({ kind, data, guides, role, run, saveRef, setSaveState, 
         </button>
       </header>
       <Guide show={guides} title={kind === "page" ? "Pages stay put" : "Journal entries are dated"}>
-        {kind === "page" ? "A page is a lasting room, such as Home or About. Its address stays the same when you edit it." : "A journal entry has a date, categories, and tags. Published notes appear newest first."}
+        {kind === "page" ? "A page such as Home or About keeps the same address when you edit it." : "A journal entry has a date. Published notes appear newest first."}
       </Guide>
       {!writable && <Locked role={role} need="This role cannot edit this content." />}
 
@@ -730,7 +734,7 @@ function MediaView({ data, guides, role, run, setModal }) {
       <header className="page-head">
         <div>
           <h1>Media</h1>
-          <p className="lede">Images used across pages, journal entries, and the portfolio.</p>
+          <p className="lede">Images used on pages and in the journal.</p>
         </div>
       </header>
       <Guide show={guides} title="Alt text">Alt text is a short sentence that describes the picture for someone who cannot see it.</Guide>
@@ -833,8 +837,8 @@ function MenusView({ data, guides, role, run, saveRef }) {
 
   return (
     <div className="stack">
-      <header className="page-head"><div><h1>Navigation</h1><p className="lede">Header and footer links, plus journal categories and tags.</p></div></header>
-      <Guide show={guides} tone="structure" title="Structure is the map">Menus change how visitors move. Categories and tags organize journal entries.</Guide>
+      <header className="page-head"><div><h1>Navigation</h1><p className="lede">Header links and footer links.</p></div></header>
+      <Guide show={guides} tone="structure" title="Menus set the path">Menus change how visitors move. Categories organize journal entries.</Guide>
       {!writable && <Locked role={role} need="This role cannot change navigation." />}
       <div className="stack">
         {items.map((item, index) => (
@@ -886,7 +890,7 @@ function AppearanceView({ data, guides, role, run, saveRef, setSaveState, xray, 
   const [css, setCss] = useState(data.childCss);
   const [device, setDevice] = useState("desktop");
   const stageRef = useRef(null);
-  const [stageWidth, setStageWidth] = useState(520);
+  const [stageWidth, setStageWidth] = useState(0);
   useEffect(() => setLook(data.appearance), [data.appearance]);
   useEffect(() => setCss(data.childCss), [data.childCss]);
   useEffect(() => {
@@ -896,7 +900,11 @@ function AppearanceView({ data, guides, role, run, saveRef, setSaveState, xray, 
   useEffect(() => {
     const node = stageRef.current;
     if (!node) return undefined;
-    const update = () => setStageWidth(node.clientWidth);
+    const update = () => {
+      const styles = getComputedStyle(node);
+      const pad = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      setStageWidth(Math.max(0, node.clientWidth - pad));
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
@@ -904,17 +912,17 @@ function AppearanceView({ data, guides, role, run, saveRef, setSaveState, xray, 
   }, []);
 
   const themes = [
-    { id: "editorial-print", name: "Editorial Print", note: "Paper, serif text, and magazine rules." },
-    { id: "swiss-grid", name: "Swiss Grid", note: "Black rules, uppercase navigation, poster measure." },
-    { id: "warm-studio", name: "Warm Studio", note: "Soft paper, rounded panels, a warmer studio voice." },
+    { id: "editorial-print", name: "Editorial Print", note: "White paper and sharp rules." },
+    { id: "swiss-grid", name: "Swiss Grid", note: "Black rules and uppercase navigation." },
+    { id: "warm-studio", name: "Warm Studio", note: "Warm paper and rounded panels." },
   ];
   const deviceWidth = device === "mobile" ? 390 : device === "tablet" ? 768 : 1280;
-  const previewScale = Math.min(1, Math.max(0.28, (stageWidth - 24) / deviceWidth));
+  const previewScale = stageWidth > 0 ? Math.min(1, stageWidth / deviceWidth) : 0.2;
 
   return (
     <div className="stack">
-      <header className="page-head"><div><h1>Appearance</h1><p className="lede">Theme, type, and the small CSS layer on top.</p></div></header>
-      <Guide show={guides} tone="design" title="Design is the outfit">Switching themes changes layout and type. The words stay the same.</Guide>
+      <header className="page-head"><div><h1>Appearance</h1><p className="lede">Theme and type controls.</p></div></header>
+      <Guide show={guides} tone="design" title="Themes change the look">Switching themes changes layout and type. The words stay the same.</Guide>
       {!writable && <Locked role={role} need="Only Admin can change appearance." />}
       <div className="design-layout">
         <div className="stack">
@@ -943,10 +951,10 @@ function AppearanceView({ data, guides, role, run, saveRef, setSaveState, xray, 
             <label>Studio name<input disabled={!writable} value={look.studioName || ""} onChange={(event) => setLook({ ...look, studioName: event.target.value })} /></label>
             <label>Tagline<input disabled={!writable} value={look.tagline || ""} onChange={(event) => setLook({ ...look, tagline: event.target.value })} /></label>
             <label>Accent
-              <input disabled={!writable} type="color" value={look.accent || "#9a3412"} onChange={(event) => setLook({ ...look, accent: event.target.value })} />
+              <input disabled={!writable} type="color" value={look.accent || "#1f3a5f"} onChange={(event) => setLook({ ...look, accent: event.target.value })} />
             </label>
             <div className="swatch-row">
-              {["#141413", "#9a3412", "#0f766e", "#1d4e89", "#b4532a"].map((color) => (
+              {["#111111", "#1f3a5f", "#6e2c3a", "#0f766e", "#b4532a"].map((color) => (
                 <button key={color} type="button" className="swatch-dot" style={{ background: color }} disabled={!writable} aria-label={color} onClick={() => setLook({ ...look, accent: color })} />
               ))}
             </div>
@@ -1081,8 +1089,8 @@ function SettingsView({ data, guides, role, run, refresh, setModal }) {
 
   return (
     <div className="stack">
-      <header className="page-head"><div><h1>Settings</h1><p className="lede">Site identity, search defaults, roles, and studio data.</p></div></header>
-      <Guide show={guides} tone="settings" title="Settings are the studio keys">Search labels and roles decide how the site is found and who can change it.</Guide>
+      <header className="page-head"><div><h1>Settings</h1><p className="lede">Site identity and search defaults.</p></div></header>
+      <Guide show={guides} tone="settings" title="Search labels and roles">The search title and the role decide what a visitor sees and who can edit.</Guide>
       <section className="panel stack">
         <h2>Site identity and SEO</h2>
         <label>Site title<input disabled={!writable} value={seo.siteTitle || ""} onChange={(event) => setSeo({ ...seo, siteTitle: event.target.value })} /></label>

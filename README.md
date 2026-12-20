@@ -1,8 +1,8 @@
 # BaBBled LLC CMS Playground
 
-A studio CMS for **BaBBled LLC**, Brooke Howard’s editorial, book, and print-ready design studio. The default view is a clean commercial editor. **Guided Mode** turns on the plain-language GRAPH 242 notes, X-Ray explanations, and practice missions when you want the learning layer.
+A studio CMS for **BaBBled LLC**, Brooke Howard’s book design studio. The default view is a clean commercial editor. **Guided Mode** turns on the GRAPH 242 notes and practice missions when you want the learning layer.
 
-The live studio website and the CMS share one database. Change a page, theme, menu, or plugin in the CMS and the live site updates. Content stays put when the theme changes.
+The live studio website and the CMS share one saved copy. Change a page or theme in the CMS and the live site updates. Content stays put when the theme changes.
 
 ## What you need
 
@@ -66,15 +66,15 @@ Edits are saved in that browser, so a phone and a laptop each keep their own pra
 
 ## If you want to experiment freely
 
-On the static site, pages, posts, pictures, menus, themes, plugins, SEO, role, and missions are saved in the browser. Use **Reset to Starter Demo** to put the classroom starter studio back.
+On the static site, pages and posts are saved in the browser. Use **Reset to Starter Demo** to put the classroom starter studio back.
 
 ## Color guide
 
-- **Blue — Content**: Pages, Blog Posts, Media Library
-- **Purple — Design**: Themes, Child Theme CSS, Header / Footer / Sidebar
-- **Teal — Structure**: Navigation Menus, Categories & Tags
-- **Amber — Extras**: Plugins & Widgets
-- **Green — Settings**: SEO & User Roles
+- **Blue, Content**: Pages and Blog Posts
+- **Purple, Design**: Themes and Child Theme CSS
+- **Teal, Structure**: Navigation Menus and Tags
+- **Amber, Extras**: Plugins and Widgets
+- **Green, Settings**: SEO and User Roles
 
 ## GRAPH 242 map
 

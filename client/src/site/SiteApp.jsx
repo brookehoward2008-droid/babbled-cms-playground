@@ -5,8 +5,8 @@ import { renderInline } from "../format.js";
 
 const XRAY = {
   header: { label: "Header", color: "design", text: "Header and brand live in Design. One change updates every page.", jump: "/admin/appearance" },
-  nav: { label: "Navigation", color: "structure", text: "The menu is Structure. It changes how visitors move, not the words on a page.", jump: "/admin/menus" },
-  content: { label: "Content", color: "content", text: "Pages, posts, and projects live in Content.", jump: "/admin/pages" },
+  nav: { label: "Navigation", color: "structure", text: "The menu is Structure. It changes how visitors move.", jump: "/admin/menus" },
+  content: { label: "Content", color: "content", text: "Pages and posts live in Content.", jump: "/admin/pages" },
   sidebar: { label: "Sidebar", color: "extras", text: "Sidebar widgets are Extras.", jump: "/admin/plugins" },
   footer: { label: "Footer", color: "design", text: "The footer belongs to Design and layout.", jump: "/admin/appearance" },
   seo: { label: "SEO", color: "settings", text: "Search title and description live in Settings.", jump: "/admin/settings" },
@@ -356,18 +356,18 @@ export default function SiteApp() {
     let title = seo.siteTitle || "BaBBled LLC";
     let description = seo.defaultDescription || "";
     if (view.kind === "page" && view.page) {
-      title = view.page.seoTitle || `${view.page.title} ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
+      title = view.page.seoTitle || `${view.page.title} ${seo.titleSeparator || "|"} ${seo.siteTitle || "BaBBled LLC"}`;
       description = view.page.seoDescription || description;
     }
     if (view.kind === "post" && view.post) {
-      title = view.post.seoTitle || `${view.post.title} ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
+      title = view.post.seoTitle || `${view.post.title} ${seo.titleSeparator || "|"} ${seo.siteTitle || "BaBBled LLC"}`;
       description = view.post.seoDescription || view.post.excerpt || description;
     }
     if (view.kind === "project" && view.project) {
-      title = `${view.project.title} ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
+      title = `${view.project.title} ${seo.titleSeparator || "|"} ${seo.siteTitle || "BaBBled LLC"}`;
       description = view.project.summary || description;
     }
-    if (view.kind === "journal") title = `Journal ${seo.titleSeparator || "—"} ${seo.siteTitle || "BaBBled LLC"}`;
+    if (view.kind === "journal") title = `Journal ${seo.titleSeparator || "|"} ${seo.siteTitle || "BaBBled LLC"}`;
     document.title = title;
     let tag = document.querySelector('meta[name="description"]');
     if (!tag) {
@@ -388,7 +388,7 @@ export default function SiteApp() {
   if (!site || !view) return <p className="site-loading">Opening the studio…</p>;
 
   const theme = site.appearance?.theme || "editorial-print";
-  const accent = site.appearance?.accent || "#9a3412";
+  const accent = site.appearance?.accent || "#1f3a5f";
   const announcement = site.plugins?.find((plugin) => plugin.id === "announcement-bar");
   const newsletter = site.plugins?.find((plugin) => plugin.id === "newsletter-capture");
   const radius = Number(site.appearance?.radius ?? 0);
@@ -399,7 +399,7 @@ export default function SiteApp() {
     view.kind === "post" ? view.post?.seoTitle || view.post?.title
       : view.kind === "project" ? view.project?.title
         : view.kind === "page" ? view.page?.seoTitle || view.page?.title
-          : "Journal — BaBBled LLC";
+          : "Journal | BaBBled LLC";
   const seoDescription =
     view.kind === "post" ? view.post?.seoDescription || view.post?.excerpt
       : view.kind === "project" ? view.project?.summary
@@ -463,7 +463,6 @@ export default function SiteApp() {
               <>
                 {view.page.slug === "home" && (
                   <section className="hero">
-                    <p className="eyebrow">BaBBled LLC</p>
                     <Blocks blocks={view.page.blocks.slice(0, 2)} mediaById={site.mediaById} />
                     <div className="hero-actions">
                       <Link className="site-button" to={embed ? "/portfolio?embed=1" : "/portfolio"}>View selected work</Link>
@@ -495,7 +494,7 @@ export default function SiteApp() {
             {view.kind === "journal" && (
               <>
                 <h1>Journal</h1>
-                <p className="lede">Dated notes from the studio about print, type, and the page.</p>
+                <p className="lede">Studio notes on print and type.</p>
                 <div className="journal-list">
                   {site.posts.map((post) => (
                     <article key={post.id}>

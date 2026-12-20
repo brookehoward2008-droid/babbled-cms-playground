@@ -14,33 +14,33 @@ import { clearMissions } from "./missions.js";
 const STARTER_MEDIA = [
   {
     file: "margins-and-measure.svg",
-    alt: "Dark book cover titled Margins and Measure, with a copper rule and the name Brooke Howard.",
-    caption: "Cover study for Margins & Measure.",
+    alt: "Black book cover titled Margins and Measure.",
+    caption: "Margins and Measure cover study.",
   },
   {
     file: "harbor-review.svg",
-    alt: "Two-page magazine spread for Harbor Review, with a large title on the left and a photograph grid.",
-    caption: "Editorial spread for Harbor Review, Issue 14.",
+    alt: "Two-page Harbor Review spread with the title on the left and image blocks on the right.",
+    caption: "Harbor Review, Issue 14 spread.",
   },
   {
     file: "press-sheet.svg",
-    alt: "Print-ready press sheet with crop marks, a dashed bleed line, and color bars.",
-    caption: "Press sheet showing trim, bleed, and crop marks.",
+    alt: "Press sheet with crop marks and a dashed bleed line.",
+    caption: "Press sheet for an 8.5 by 11 trim.",
   },
   {
     file: "type-specimen.svg",
-    alt: "Dark typography specimen with large letters Aa Bb Cc and notes about type sizes.",
-    caption: "Type specimen used in studio notes.",
+    alt: "Typography specimen with Aa Bb Cc and marked type sizes.",
+    caption: "Type specimen used for book text sizes.",
   },
   {
     file: "studio-mark.svg",
-    alt: "Square studio mark reading BaBBled LLC, Print-ready studio.",
+    alt: "Square studio mark reading BaBBled LLC.",
     caption: "Studio mark for BaBBled LLC.",
   },
   {
     file: "packaging-folio.svg",
-    alt: "Folded stationery folio labeled Folio No. 3 on a soft green background.",
-    caption: "Packaging folio for an uncoated stationery suite.",
+    alt: "Folded stationery folio labeled Folio No. 3.",
+    caption: "Folio No. 3 stationery suite.",
   },
 ];
 
@@ -128,26 +128,21 @@ export function seedDatabase({ reset = false } = {}) {
       title: "Home",
       slug: "home",
       status: "published",
-      seo_title: "BaBBled LLC — Editorial and print-ready design",
-      seo_description:
-        "Brooke Howard’s studio for book design, editorial layouts, and print-ready files that survive the press.",
+      seo_title: "BaBBled LLC | Book design and print preflight",
+      seo_description: "Brooke Howard’s studio for book interiors and print-ready files.",
       created_at: stamp,
       updated_at: stamp,
       blocks: blocks([
-        { type: "heading", level: 1, text: "Print-ready design for books, journals, and the page" },
+        { type: "heading", level: 1, text: "Book design for the press" },
         {
           type: "paragraph",
-          text: "BaBBled LLC is Brooke Howard’s graphic design studio. The work is editorial: book interiors, magazine spreads, covers, and the quiet production details that keep a file from failing at the printer.",
+          text: "BaBBled LLC is Brooke Howard’s graphic design studio. The work is book interiors and magazine spreads, prepared so the file can run at the printer.",
         },
-        { type: "image", mediaId: spreadId, caption: "A Harbor Review spread, set so the photograph can breathe." },
-        {
-          type: "callout",
-          text: "A page is a standing room in the studio, like Home or About. It stays where visitors expect it. A blog post is a dated note that joins the journal.",
-        },
-        { type: "heading", level: 2, text: "What the studio makes" },
+        { type: "image", mediaId: spreadId, caption: "Harbor Review, Issue 14. Title page on the left and image blocks on the right." },
+        { type: "heading", level: 2, text: "Studio services" },
         {
           type: "paragraph",
-          text: "Book design, editorial layouts, covers, and print production. Every project is built to be read on paper: measured margins, type that can be read for a long time, and files with bleed, trim, and a safe area.",
+          text: "Book interiors and cover files. Each job is set for paper, with bleed and a safe area marked before export.",
         },
       ]),
     });
@@ -156,16 +151,15 @@ export function seedDatabase({ reset = false } = {}) {
       title: "Portfolio",
       slug: "portfolio",
       status: "published",
-      seo_title: "Portfolio — BaBBled LLC",
-      seo_description:
-        "Selected book, editorial, and print projects from Brooke Howard’s BaBBled LLC studio.",
+      seo_title: "Portfolio | BaBBled LLC",
+      seo_description: "Book covers and magazine spreads from Brooke Howard’s BaBBled LLC studio.",
       created_at: stamp,
       updated_at: stamp,
       blocks: blocks([
         { type: "heading", level: 1, text: "Selected work" },
         {
           type: "paragraph",
-          text: "A short shelf of recent studio pieces: a book cover, a magazine spread, a press sheet, and a folded stationery suite. Turn on the Portfolio Grid Filter plugin to sort them by kind.",
+          text: "Recent studio pieces include a book cover and a magazine spread.",
         },
       ]),
     });
@@ -174,25 +168,20 @@ export function seedDatabase({ reset = false } = {}) {
       title: "About",
       slug: "about",
       status: "published",
-      seo_title: "About Brooke Howard — BaBBled LLC",
-      seo_description:
-        "Meet Brooke Howard, the designer behind BaBBled LLC, and the studio’s approach to editorial and print-ready design.",
+      seo_title: "About Brooke Howard | BaBBled LLC",
+      seo_description: "Brooke Howard designs book interiors and print-ready files at BaBBled LLC.",
       created_at: stamp,
       updated_at: stamp,
       blocks: blocks([
-        { type: "heading", level: 1, text: "A studio for the page that has to be printed" },
-        { type: "image", mediaId: markId, caption: "The BaBBled LLC studio mark." },
+        { type: "heading", level: 1, text: "A studio for printed pages" },
+        { type: "image", mediaId: markId, caption: "BaBBled LLC studio mark, set in black on white." },
         {
           type: "paragraph",
-          text: "Brooke Howard is a graphic design student building BaBBled LLC as a working studio. The practice is hands-on: set the type, check the margins, export the file, and look at it as if a printer were waiting.",
+          text: "Brooke Howard is the founder and creative director of BaBBled LLC. She sets the type and exports the print file.",
         },
         {
           type: "paragraph",
-          text: "The studio cares about hierarchy, paper, and restraint. A beautiful screen mockup is not finished until the trim, the bleed, and the reading order still make sense.",
-        },
-        {
-          type: "callout",
-          text: "This About page is a Page, not a Post. If Brooke updates her bio, the address stays /about. A journal entry would get a date and join the blog.",
+          text: "A screen proof is not finished until the trim and the reading order still hold on paper.",
         },
       ]),
     });
@@ -202,19 +191,14 @@ export function seedDatabase({ reset = false } = {}) {
       slug: "contact",
       status: "published",
       seo_title: "Contact BaBBled LLC",
-      seo_description:
-        "Start a book, editorial, or print-ready design project with Brooke Howard at BaBBled LLC.",
+      seo_description: "Start a book interior or print preflight project with Brooke Howard at BaBBled LLC.",
       created_at: stamp,
       updated_at: stamp,
       blocks: blocks([
         { type: "heading", level: 1, text: "Start a project" },
         {
           type: "paragraph",
-          text: "Tell the studio what you are making, when it needs to print, and whether you already have a manuscript or photographs. Brooke replies with a simple next step.",
-        },
-        {
-          type: "callout",
-          text: "The contact form is a Plugin. Turn Contact Form off in the CMS and this page keeps its words, but the form goes away. That is the difference between content and an extra.",
+          text: "Tell the studio what you are making and when it needs to print. Brooke replies with the next production step.",
         },
       ]),
     });
@@ -240,12 +224,11 @@ export function seedDatabase({ reset = false } = {}) {
     const post1 = insertPost.run({
       title: "Why print-ready files fail at the press",
       slug: "why-print-ready-files-fail",
-      excerpt: "Bleed, trim, and the small production misses that turn a finished design into a reprint.",
+      excerpt: "Missing bleed leaves a white line after the sheet is trimmed.",
       status: "published",
       published_at: "2026-11-12T16:00:00.000Z",
-      seo_title: "Why print-ready files fail at the press — BaBBled LLC",
-      seo_description:
-        "A plain-language note on bleed, trim, and safe area, and why a screen-perfect file can still fail at the printer.",
+      seo_title: "Why print-ready files fail at the press | BaBBled LLC",
+      seo_description: "How missing bleed and a tight safe area can stop a print file at the press.",
       featured_media_id: pressId,
       author_name: "Brooke Howard",
       created_at: stamp,
@@ -254,16 +237,16 @@ export function seedDatabase({ reset = false } = {}) {
         { type: "heading", level: 2, text: "The screen is not the sheet" },
         {
           type: "paragraph",
-          text: "A file can look finished on a laptop and still arrive at the printer missing the extra edge called bleed. When the blade trims the sheet, that missing edge becomes a thin white line.",
+          text: "A file can look finished on a laptop and still arrive at the printer without bleed. When the blade trims the sheet, that missing edge becomes a thin white line.",
         },
-        { type: "image", mediaId: pressId, caption: "Crop marks sit outside the trim. Bleed sits outside the crop." },
+        { type: "image", mediaId: pressId, caption: "Press sheet with crop marks outside the trim and a dashed bleed line." },
         {
           type: "paragraph",
-          text: "Print-ready means the file already knows the trim size, carries 0.125 inch of bleed, and keeps type and logos inside a safe area. Those are production facts, not decoration.",
+          text: "Print-ready means the file already knows the trim size and carries 0.125 inch of bleed. Type and logos stay inside the safe area.",
         },
         {
-          type: "callout",
-          text: "This entry is a Post. It has a date, categories, and tags. It lives in the journal, not in the main Pages list.",
+          type: "quote",
+          text: "When the blade trims the sheet, that missing edge becomes a thin white line.",
         },
       ]),
     }).lastInsertRowid;
@@ -272,28 +255,28 @@ export function seedDatabase({ reset = false } = {}) {
     linkTag.run(post1, proofTag);
 
     const post2 = insertPost.run({
-      title: "Choosing type for a book people actually finish",
+      title: "Choosing type for a long book",
       slug: "choosing-type-for-a-book",
-      excerpt: "Text type has a quieter job than a cover: it has to stay comfortable for many pages.",
+      excerpt: "Text type has to stay readable across many pages.",
       status: "published",
       published_at: "2026-11-28T16:00:00.000Z",
-      seo_title: "Choosing type for a book people finish — BaBBled LLC",
-      seo_description:
-        "How text size, leading, and line length help a reader stay with a book, from the BaBBled LLC studio journal.",
+      seo_title: "Choosing type for a long book | BaBBled LLC",
+      seo_description: "How text size and leading help a reader stay with a book.",
       featured_media_id: typeId,
       author_name: "Brooke Howard",
       created_at: stamp,
       updated_at: stamp,
       blocks: blocks([
-        { type: "heading", level: 2, text: "Display type invites. Text type carries." },
+        { type: "heading", level: 2, text: "Text type carries the chapter" },
         {
           type: "paragraph",
-          text: "A cover can shout. A chapter cannot. Body type needs a size a reader can hold, leading that gives each line a little air, and a line length that does not tire the eye.",
+          text: "A cover can use a large display face. A chapter needs a size a reader can hold, with leading that keeps each line separate.",
         },
-        { type: "image", mediaId: typeId, caption: "A specimen is a way to compare sizes before a single page is set." },
+        { type: "image", mediaId: typeId, caption: "Type specimen with body and display sizes marked." },
+        { type: "list", items: ["Set body type for long reading.", "Check leading before changing the typeface."] },
         {
           type: "paragraph",
-          text: "If a paragraph feels dense, the first fix is often leading or measure, not a new typeface. The reader should notice the story, then the calm of the page.",
+          text: "If a paragraph feels dense, check leading or line length first. The reader should be able to stay with the chapter.",
         },
       ]),
     }).lastInsertRowid;
@@ -301,14 +284,13 @@ export function seedDatabase({ reset = false } = {}) {
     linkTag.run(post2, leadingTag);
 
     const post3 = insertPost.run({
-      title: "The quiet power of a well-set margin",
+      title: "How wide a book margin should be",
       slug: "well-set-margin",
-      excerpt: "Margins are not empty leftovers. They are the frame that lets a page be held and read.",
+      excerpt: "The inner margin has to clear the binding. The outer margin has to clear a thumb.",
       status: "published",
       published_at: "2026-12-08T16:00:00.000Z",
-      seo_title: "The quiet power of a well-set margin — BaBBled LLC",
-      seo_description:
-        "Why margins, gutters, and thumbs matter in book and editorial design, from Brooke Howard’s studio journal.",
+      seo_title: "How wide a book margin should be | BaBBled LLC",
+      seo_description: "Why the inner margin and the outer margin matter in book design.",
       featured_media_id: coverId,
       author_name: "Brooke Howard",
       created_at: stamp,
@@ -317,12 +299,12 @@ export function seedDatabase({ reset = false } = {}) {
         { type: "heading", level: 2, text: "A margin is a place for the hand" },
         {
           type: "paragraph",
-          text: "On a printed page, the inner margin has to survive the binding, and the outer margin has to survive a thumb. If type runs too close to either edge, the page feels nervous.",
+          text: "On a printed page, the inner margin has to survive the binding. The outer margin has to survive a thumb. If type runs too close to either edge, the line is hard to read.",
         },
-        { type: "image", mediaId: coverId, caption: "Margins & Measure began as a study of how much air a page needs." },
+        { type: "image", mediaId: coverId, caption: "Margins and Measure cover study, black field with a white title." },
         {
           type: "paragraph",
-          text: "Editorial design uses the same idea. A caption can live in the margin. A wide gutter keeps two pages from colliding. Empty space is doing work.",
+          text: "A caption can sit in the margin. A wide gutter keeps the two pages of a spread from colliding.",
         },
       ]),
     }).lastInsertRowid;
@@ -345,29 +327,29 @@ export function seedDatabase({ reset = false } = {}) {
     );
     insertPlugin.run(
       "contact-form",
-      "Contact Form",
-      "Adds a working message form to the Contact page.",
+      "Inquiry Form",
+      "Adds a project inquiry form to the Contact page.",
       1,
       "{}"
     );
     insertPlugin.run(
       "portfolio-filter",
-      "Portfolio Grid Filter",
-      "Adds category chips so visitors can filter the portfolio grid.",
+      "Portfolio Filter",
+      "Adds category tabs so visitors can filter the portfolio grid.",
       1,
       "{}"
     );
     insertPlugin.run(
       "social-share",
-      "Social Share Buttons",
-      "Adds share buttons at the end of each journal post.",
+      "Share Links",
+      "Adds share links at the end of each journal post.",
       1,
       "{}"
     );
     insertPlugin.run(
       "reading-time",
-      "Reading Time Badge",
-      "Shows a short reading-time badge on journal posts.",
+      "Reading Time",
+      "Shows a reading-time label on journal posts.",
       1,
       "{}"
     );
@@ -382,7 +364,7 @@ export function seedDatabase({ reset = false } = {}) {
       1,
       JSON.stringify({
         title: "About the studio",
-        body: "BaBBled LLC is Brooke Howard’s studio for editorial, book, and print-ready design.",
+        body: "BaBBled LLC is Brooke Howard’s studio for book interiors and print preflight.",
       })
     );
     insertWidget.run("recent-posts", "Recent Posts", 1, 2, JSON.stringify({ title: "From the journal", count: 3 }));
@@ -405,51 +387,50 @@ export function seedDatabase({ reset = false } = {}) {
     insertProject.run(
       "Margins & Measure",
       "Books",
-      "A cloth-bound field guide whose cover is built from rules, a copper accent, and a quiet title.",
+      "A cloth-bound field guide with a black cover and a white title.",
       coverId,
       "2026"
     );
     insertProject.run(
       "Harbor Review, Issue 14",
       "Editorial",
-      "A winter spread with a wide gutter, margin captions, and a photograph grid that does not crowd the type.",
+      "A winter spread with the title on the left page and image blocks on the right.",
       spreadId,
       "2026"
     );
     insertProject.run(
       "Press Sheet Study",
       "Print",
-      "A production sheet that shows trim, bleed, crop marks, and color bars before a job goes to press.",
+      "A production sheet with trim and bleed marked before press.",
       pressId,
       "2025"
     );
     insertProject.run(
       "Folio No. 3",
       "Print",
-      "An uncoated stationery suite where the fold is part of the reading order.",
+      "An uncoated stationery suite built around the fold.",
       folioId,
       "2025"
     );
 
-    setMeta("learning_guides", "1");
+    setMeta("learning_guides", "0");
     setMeta("role", "admin");
-    setMeta("child_css", "/* Child theme CSS lives here. It overrides the active theme without rewriting it. */\n");
+    setMeta("child_css", "/* Child theme CSS lives here. It sits on top of the active theme. */\n");
     setJson("appearance", {
       theme: "editorial-print",
       studioName: "BaBBled LLC",
-      tagline: "Editorial, book, and print-ready design",
-      accent: "#9a3412",
+      tagline: "Book design and print preflight",
+      accent: "#1f3a5f",
       logoMediaId: markId,
       showHeader: true,
       showFooter: true,
       showSidebar: true,
-      footerText: "BaBBled LLC · Brooke Howard · Print-ready studio",
+      footerText: "BaBBled LLC. Book design and print preflight by Brooke Howard.",
     });
     setJson("seo", {
       siteTitle: "BaBBled LLC",
-      titleSeparator: "—",
-      defaultDescription:
-        "Brooke Howard’s studio for editorial design, book design, and print-ready files.",
+      titleSeparator: "|",
+      defaultDescription: "Brooke Howard’s studio for book interiors and print-ready files.",
     });
     clearMissions();
   });
